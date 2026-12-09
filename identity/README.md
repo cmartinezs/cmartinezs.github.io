@@ -9,3 +9,15 @@ Draft CV distinguishes independent applied-AI prototyping from paid employment a
 GitHub Actions validation is blocked by an account billing issue confirmed on 2026-12-09. CircleCI now provides the candidate build and browser verification in `.circleci/config.yml`, using a Playwright image matching the pinned npm package. The prior preview workflow is manual-only; the existing production Pages workflow remains unchanged. No deployment, token, or paid service upgrade is configured.
 
 Connect the personal repository in CircleCI and choose the existing configuration on `feat/8-professional-identity`. Run the pipeline on that branch. Inspect Artifacts: preview, evidence, and package-lock.json. The initial install generates a lockfile if absent; retrieve and commit it before release. Validate the public-safe contents before deployment. GitHub Pages deployment remains a separate gate; if account billing continues to prevent Actions, agree on a different deployment path without modifying the live site prematurely.
+
+## Branch-based release (RS-PAGES pattern)
+
+CircleCI validates Astro, then builds the existing Next export and overlays the six new routes on the legacy site. It produces `pages-release.tar.gz` containing only public output, a sitemap, .nojekyll and SHA-256 manifest. The isolated preview keeps noindex; only the release snapshot is indexable. Old routes, certificates and assets are retained. The existing GitHub deployment workflow becomes manual-only in this PR.
+
+After human acceptance and merging, the master pipeline must succeed. Download the **master** artifact, extract it to a new local directory, and from the personal repository run:
+
+```sh
+node identity/scripts/publish-pages.mjs /path/to/extracted-release
+node identity/scripts/publish-pages.mjs /path/to/extracted-release --apply
+````
+The publisher checks every file hash and that the source commit equals current remote master. It creates or updates an independent gh-pages branch using ordinary Git credentials and a non-force push. Never merge gh-pages back. Configure Settings > Pages > Deploy from a branch > gh-pages > / (root) only after the branch contains the accepted artifact. Verify public URLs, PDF, and previous routes. If GitHub's internal Pages deployment is also blocked by billing, use the same static snapshot with Cloudflare instead. No tokens or automatic publish were configured.

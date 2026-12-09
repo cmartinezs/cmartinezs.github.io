@@ -41,6 +41,23 @@ jobs:
       - store_artifacts:
           path: identity/package-lock.json
           destination: package-lock.json
+      - run:
+          name: Build existing routes for compatibility
+          command: |
+            npm install -g pnpm@11 --no-audit --no-fund
+            pnpm install --frozen-lockfile
+            NEXT_TELEMETRY_DISABLED=1 pnpm build
+      - run:
+          name: Prepare and validate gh-pages snapshot
+          command: |
+            node identity/scripts/prepare-pages.mjs
+            tar -czf pages-release.tar.gz -C .pages-build .
+      - store_artifacts:
+          path: .pages-build
+          destination: pages-release
+      - store_artifacts:
+          path: pages-release.tar.gz
+          destination: pages-release.tar.gz
 workflows:
   identity-validation:
     jobs:
