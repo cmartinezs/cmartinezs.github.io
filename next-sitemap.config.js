@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 const config = {
-  siteUrl: "https://cmartinezs.github.io",
+  siteUrl: new URL(process.env.PUBLIC_SITE_URL ?? "https://cmartinezs.github.io").origin,
   generateRobotsTxt: true,
   trailingSlash: true,
   outDir: "./out",

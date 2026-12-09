@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const BASE_URL = "https://cmartinezs.github.io";
+const BASE_URL = new URL(process.env.PUBLIC_SITE_URL ?? "https://cmartinezs.github.io").origin;
 const AUTHOR = "Carlos Martínez Sánchez";
 const BASE_TITLE = "Carlos Martínez";
 

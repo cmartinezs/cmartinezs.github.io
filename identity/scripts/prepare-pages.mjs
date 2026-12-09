@@ -22,12 +22,14 @@ for (const route of newRoutes) {
   writeFileSync(file,html.replace('noindex,nofollow','index,follow'));
 }
 const paths=[...new Set([...routes,...newRoutes])];
-const site='https://cmartinezs.github.io';
+const site=new URL(process.env.PUBLIC_SITE_URL ?? 'https://cmartinezs.github.io').origin;
 writeFileSync(join(stage,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(r=>'<url><loc>'+site+'/'+(r?r+'/':'')+'</loc></url>').join('')+'</urlset>\n');
 writeFileSync(join(stage,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
 writeFileSync(join(stage,'.nojekyll'),'');
 function walk(dir){return readdirSync(dir).sort().flatMap(name=>{const p=join(dir,name),s=lstatSync(p);assert(!s.isSymbolicLink(),'Unexpected symlink '+p);return s.isDirectory()?walk(p):[p];});}
 const files=Object.fromEntries(walk(stage).map(p=>[relative(stage,p).split('\\').join('/'),createHash('sha256').update(readFileSync(p)).digest('hex')]));
+assert(Object.keys(files).length <= 20000,'Cloudflare free asset count limit exceeded');
+for(const p of Object.keys(files))assert(lstatSync(join(stage,p)).size <= 25*1024*1024,'Cloudflare asset too large: '+p);
 const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-writeFileSync(join(stage,'publication.json'),JSON.stringify({source,legacyRoutes:routes.length,astroRoutes:newRoutes.length,files},null,2)+'\n');
+writeFileSync(join(stage,'publication.json'),JSON.stringify({source,site,legacyRoutes:routes.length,astroRoutes:newRoutes.length,files},null,2)+'\n');
 console.log('PASS: '+paths.length+' unique routes, verified PDF, static publication snapshot; source '+source);

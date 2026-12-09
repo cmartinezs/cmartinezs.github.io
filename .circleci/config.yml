@@ -8,6 +8,7 @@ jobs:
     environment:
       CI: "true"
       ASTRO_TELEMETRY_DISABLED: "1"
+      PUBLIC_SITE_URL: "https://cmartinezs-identity.pages.dev"
     steps:
       - checkout
       - run:
@@ -48,7 +49,7 @@ jobs:
             pnpm install --frozen-lockfile
             NEXT_TELEMETRY_DISABLED=1 pnpm build
       - run:
-          name: Prepare and validate gh-pages snapshot
+          name: Prepare and validate static release snapshot
           command: |
             node identity/scripts/prepare-pages.mjs
             node identity/scripts/verify-release.mjs
@@ -59,12 +60,40 @@ jobs:
       - store_artifacts:
           path: pages-release.tar.gz
           destination: pages-release.tar.gz
+      - persist_to_workspace:
+          root: .
+          paths:
+            - .pages-build
+  cloudflare-production:
+    docker:
+      - image: cimg/node:22.20
+    resource_class: medium
+    working_directory: ~/project
+    environment:
+      PUBLIC_SITE_URL: "https://cmartinezs-identity.pages.dev"
+      CLOUDFLARE_PAGES_PROJECT: "cmartinezs-identity"
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Verify and publish the approved master artifact
+          command: node identity/scripts/deploy-cloudflare.mjs
+      - run:
+          name: Verify public deployment
+          command: node identity/scripts/smoke-cloudflare.mjs
+      - store_artifacts:
+          path: release-evidence
+          destination: production-evidence
 workflows:
   identity-validation:
     jobs:
       - identity-preview:
+      - cloudflare-production:
+          requires:
+            - identity-preview
+          context: personal-identity-production
+          serial-group: << pipeline.project.slug >>/cloudflare-production
           filters:
             branches:
-              only:
-                - feat/8-professional-identity
-                - master
+              only: master
