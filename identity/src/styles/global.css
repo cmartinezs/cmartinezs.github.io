@@ -3,3 +3,5 @@
 @media print{.resume .intro{max-width:none}.skills li{display:inline}.skills li:not(:last-child)::after{content:' · '}.skills{padding-left:0;line-height:1.55}.resume h2{break-after:avoid}.resume .role{display:block}.role strong,.role span{display:inline}.role span::before{content:' | '}.role h3{margin-bottom:2pt}.resume .role p{margin:3pt 0}.resume-head p{font-size:9pt}.resume .role{padding:5pt 0}}
 
 @media print{.role span::before{content:none}.resume .role span{font-size:9pt}.resume h2{margin-top:11pt}.resume .role p{line-height:1.28}.resume .role{break-inside:avoid}}
+
+@media print{.resume .print-break{break-before:page}}
