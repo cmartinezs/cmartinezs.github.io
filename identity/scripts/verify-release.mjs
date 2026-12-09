@@ -26,6 +26,9 @@ try{
  assert.match(await page.locator('h1').innerText(),/Construir/);
  await page.getByRole('link',{name:'Explorar mi CV'}).click();
  assert(page.url().endsWith('/cv/'));
+ assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),manifest.site+'/cv/','CV canonical origin');
+ assert.equal(await page.locator('a[href="'+manifest.site+'"]').textContent(),new URL(manifest.site).hostname,'CV website label');
+ const sitemap=await(await page.request.get(base+'/sitemap.xml')).text();assert(sitemap.includes(manifest.site+'/cv/'),'Release sitemap origin');
  const pdf=await page.request.get(base+'/cv.pdf');assert.equal(pdf.status(),200);assert((await pdf.body()).subarray(0,4).toString()==='%PDF');
  await page.close();
  console.log('PASS: '+paths.length+' HTTP routes, five legacy anchors, Next-to-Astro navigation, CV and PDF');

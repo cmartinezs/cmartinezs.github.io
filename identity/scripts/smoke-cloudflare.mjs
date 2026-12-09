@@ -15,7 +15,7 @@ if(last)throw last;
 const checks=[];
 for(const route of routes){const r=await get(route);assert((r.headers.get('content-type')??'').includes('text/html'),'Not HTML '+route);checks.push({route,status:200});}
 const home=await(await get('/')).text();assert(home.includes('Construir')&&home.includes('/cv/'),'Wrong home');
-const cv=await(await get('/cv/')).text();assert(cv.includes('/cv.pdf'),'Missing PDF link');
+const cv=await(await get('/cv/')).text();assert(cv.includes('/cv.pdf'),'Missing PDF link');assert(cv.includes(origin+'/cv/'),'Missing CV canonical URL');
 const pdf=Buffer.from(await(await get('/cv.pdf')).arrayBuffer());assert.equal(hash(pdf),expected.files['cv.pdf'],'PDF integrity mismatch');
 const sitemap=await(await get('/sitemap.xml')).text();assert(sitemap.includes(origin+'/cv/'),'Incorrect sitemap origin');
 mkdirSync('release-evidence',{recursive:true});writeFileSync('release-evidence/smoke.json',JSON.stringify({source:expected.source,origin,checks,pdf:'sha256 PASS',sitemap:'PASS'},null,2));
