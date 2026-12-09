@@ -1,0 +1,52 @@
+version: 2.1
+jobs:
+  identity-preview:
+    docker:
+      - image: mcr.microsoft.com/playwright:v1.56.1-noble
+    resource_class: medium
+    working_directory: ~/project
+    environment:
+      CI: "true"
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          working_directory: ~/project/identity
+          command: |
+            node --version
+            npm --version
+            if [ -f package-lock.json ]; then
+              npm ci --no-audit --no-fund
+            else
+              npm install --no-audit --no-fund
+            fi
+      - run:
+          name: Build Astro static site
+          working_directory: ~/project/identity
+          command: npm run build
+      - run:
+          name: Browser checks and PDF generation
+          working_directory: ~/project/identity
+          command: |
+            mkdir -p evidence
+            set -o pipefail
+            npm test 2>&1 | tee evidence/verification.log
+      - store_artifacts:
+          path: identity/evidence
+          destination: evidence
+      - store_artifacts:
+          path: identity/dist
+          destination: preview
+      - store_artifacts:
+          path: identity/package-lock.json
+          destination: package-lock.json
+workflows:
+  identity-validation:
+    jobs:
+      - identity-preview:
+          filters:
+            branches:
+              only:
+                - feat/8-professional-identity
+                - master

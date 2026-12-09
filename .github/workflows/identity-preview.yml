@@ -1,9 +1,5 @@
 name: Professional identity preview
 on:
-  push:
-    branches: ['feat/8-professional-identity']
-  pull_request:
-    paths: ['identity/**', '.github/workflows/identity-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
