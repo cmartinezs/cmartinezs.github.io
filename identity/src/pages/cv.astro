@@ -1,0 +1,5 @@
+---
+import Shell from '../layouts/Shell.astro';
+import {profile} from '../data/profile';
+---
+<Shell title="CV | Carlos Martínez"><section class="section resume"><div class="resume-head"><p class="eyebrow">CURRICULUM VITAE / PERFIL PROFESIONAL</p><h1>{profile.name}</h1><h2>{profile.headline}</h2><div class="actions no-print"><a href="/cv.pdf" class="button" download>Descargar PDF ↓</a><a href="/portfolio/" class="outline">Portafolio ↗</a></div><p>Santiago, Chile · <a href={profile.links.linkedin}>LinkedIn</a> · <a href={profile.links.github}>GitHub</a></p></div><p class="intro">{profile.summary}</p><h2>Competencias</h2><ul class="skills">{profile.skills.map(s=><li>{s}</li>)}</ul><h2>Experiencia profesional</h2>{profile.roles.map(r=><article class="role"><div><h3>{r.company}</h3><strong>{r.role}</strong></div><span>{r.period}</span><p>{r.detail}</p></article>)}<p><strong>Experiencia anterior:</strong> {profile.earlier}</p><h2>Formación y certificaciones</h2><p>{profile.education}</p><ul>{profile.certifications.map(c=><li>{c}</li>)}</ul><h2>Idiomas</h2><p>{profile.languages}</p></section></Shell>

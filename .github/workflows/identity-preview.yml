@@ -1,0 +1,31 @@
+name: Professional identity preview
+on:
+  push:
+    branches: ['feat/8-professional-identity']
+  pull_request:
+    paths: ['identity/**', '.github/workflows/identity-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: identity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: identity-preview
+          path: |
+            identity/dist
+            identity/evidence
+            identity/package-lock.json

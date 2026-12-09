@@ -1,0 +1,5 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import {cases} from '../../data/profile';
+---
+<Shell title="Portafolio | Carlos Martínez"><section class="section"><p class="eyebrow">SELECTED ENGINEERING CASES</p><h1>Problemas reales.<br/><em>Decisiones técnicas.</em></h1><p class="intro">Experiencia profesional y experimentación independiente, diferenciadas por contexto y contribución.</p><div class="case-list">{cases.map(c=><a class="case-row" href={'/portfolio/'+c.slug+'/'}><span class="case-no">{c.number}</span><div><p class="eyebrow">{c.category}</p><h3>{c.title}</h3><p>{c.context}</p></div><span class="arrow">↗</span></a>)}</div></section></Shell>
