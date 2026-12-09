@@ -51,6 +51,7 @@ jobs:
           name: Prepare and validate gh-pages snapshot
           command: |
             node identity/scripts/prepare-pages.mjs
+            node identity/scripts/verify-release.mjs
             tar -czf pages-release.tar.gz -C .pages-build .
       - store_artifacts:
           path: .pages-build

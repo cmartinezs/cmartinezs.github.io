@@ -42,7 +42,7 @@ export function Navbar() {
       aria-label="Navegación principal"
     >
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} onClick={close}>
+        <a href="/" className={styles.brand} onClick={close}>
           <span className={styles.brandTitle}>
             <span className={styles.brandBrace} aria-hidden="true">{"{"}</span>
             <span className={styles.brandName}>Carlos Martínez</span>
@@ -51,7 +51,7 @@ export function Navbar() {
           <span className={styles.brandSubtitle}>
             Software con criterio, aprendizaje e IA
           </span>
-        </Link>
+        </a>
 
         {/* ── Desktop ───────────────────────────────────────────── */}
         <div className={styles.desktopNav}>

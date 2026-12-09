@@ -1,0 +1,32 @@
+import { chromium } from '@playwright/test';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('.pages-build');
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.txt':'text/plain','.pdf':'application/pdf','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const manifest=JSON.parse(await readFile(resolve(root,'publication.json'),'utf8'));
+const server=createServer(async(req,res)=>{try{
+ let p=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ if(p!==root&&!p.startsWith(root+sep))throw Error('outside');
+ if(!extname(p))p=resolve(p,'index.html');
+ const b=await readFile(p);res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});res.end(b);
+}catch{res.writeHead(404);res.end('Not found')}});
+await new Promise(r=>server.listen(4174,'127.0.0.1',r));const browser=await chromium.launch();
+try{
+ const base='http://127.0.0.1:4174';
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const paths=Object.keys(manifest.files).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,''));
+ for(const path of paths){const r=await page.request.get(base+path);assert.equal(r.status(),200,path);}
+ await page.goto(base+'/');
+ for(const id of ['inicio','perfil','proyectos','experiencia','contacto'])assert.equal(await page.locator('#'+id).count(),1,'Legacy home anchor: '+id);
+ await page.goto(base+'/trayectoria/');
+ await page.locator('nav a[href="/"]').first().click();
+ await page.waitForURL(base+'/');
+ assert.match(await page.locator('h1').innerText(),/Construir/);
+ await page.getByRole('link',{name:'Explorar mi CV'}).click();
+ assert(page.url().endsWith('/cv/'));
+ const pdf=await page.request.get(base+'/cv.pdf');assert.equal(pdf.status(),200);assert((await pdf.body()).subarray(0,4).toString()==='%PDF');
+ await page.close();
+ console.log('PASS: '+paths.length+' HTTP routes, five legacy anchors, Next-to-Astro navigation, CV and PDF');
+}finally{await browser.close();await new Promise(r=>server.close(r))}
