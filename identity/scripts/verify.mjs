@@ -17,7 +17,22 @@ assert.equal(await current.count(),expectedNav?1:0,'Active nav '+route);
 if(expectedNav)assert.equal(await current.getAttribute('href'),expectedNav);
 const sizes=await page.locator('.mast nav a').evaluateAll(nodes=>nodes.map(a=>a.getBoundingClientRect().height));assert(sizes.every(h=>h>=44),'Navigation target '+name+' '+route);
 const convention=await page.locator('a[href]').evaluateAll(nodes=>nodes.filter(a=>{const h=a.getAttribute('href'),s=a.textContent??'';return (h.startsWith('/')||h.startsWith('#'))&&s.includes('↗')}).map(a=>a.getAttribute('href')));assert.deepEqual(convention,[],'Internal arrow '+route);
-const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+// Check the actual accessible name of the shared brand, and the source of every SVG node name,
+ // including inactive graph panels, before axe checks the currently visible content.
+ assert.equal(await page.getByRole('link',{name:'CM_ ENGINEERING IN MOTION — Inicio',exact:true}).count(),1,'Brand accessible name '+route);
+ if(route==='/'){
+   for(const label of ['DEV','ARQ','IA','LEAD'])assert.equal(await page.getByRole('link',{name:new RegExp('^'+label+' — Explorar ')}).count(),1,'Hero visible label '+label);
+ }
+ if(route==='/mapa/'){
+   const nameFailures=await page.locator('.graph-node').evaluateAll(nodes=>nodes.flatMap(node=>{
+     const visible=Array.from(node.querySelectorAll('text')).map(n=>n.textContent.trim()).join(' ');
+     const label=node.getAttribute('aria-label');
+     const description=document.getElementById(node.getAttribute('aria-describedby')??'');
+     return label===visible&&description?.textContent?.trim()&&node.contains(description)?[]:[{href:node.getAttribute('href'),visible,label}];
+   }));
+   assert.deepEqual(nameFailures,[],'All graph node labels must match visible text and preserve full descriptions');
+ }
+ const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
 accessibility.push({viewport:name,route,violations:result.violations,incomplete:result.incomplete,passes:result.passes.map(p=>p.id),testEngine:result.testEngine});
 if(['/','/cv/','/portfolio/','/evidencia/','/certificaciones/','/trayectoria/','/mapa/'].includes(route))await page.screenshot({path:'evidence/'+name+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:true});}const error=await page.goto(base+'/404.html',{waitUntil:'domcontentloaded'});assert.equal(error.status(),200,'Static 404 asset');assert.equal(await page.locator('html').getAttribute('data-design-system'),'engineering-in-motion');assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow');await page.goto(base+'/');
 assert.equal(await page.locator('.system-node').count(),4);
@@ -26,5 +41,6 @@ const bottom=await page.locator('.pillar-strip .evidence-link').evaluateAll(els=
 for(const topic of ['desarrollo','arquitectura','ia','liderazgo']){await page.goto(base+'/');const link=page.locator('.system-node[href="/mapa/#topic-'+topic+'"]');const rect=await link.boundingBox();assert(rect&&rect.width>=44&&rect.height>=44,'Hero node size '+name+' '+topic);await link.focus();assert(await link.evaluate(el=>document.activeElement===el),'Hero node keyboard focus');await page.keyboard.press('Enter');await page.waitForURL(base+'/mapa/#topic-'+topic);await page.locator('#graph-topic').waitFor({state:'visible'});assert.equal(await page.locator('#graph-topic').inputValue(),topic);}
 await page.goto(base+'/');await page.getByRole('link',{name:'Explorar mi CV'}).click();assert(page.url().endsWith('/cv/'));await page.goto(base+'/contacto/?topic=empleo',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('#topic')?.value==='empleo');assert.equal(await page.locator('#topic').inputValue(),'empleo');assert.equal(await page.locator('#contact-form button').count(),2);await page.goto(base+'/mapa/#topic-tech-java',{waitUntil:'domcontentloaded'});await page.locator('#graph-topic').waitFor({state:'visible'});assert.equal(await page.locator('[data-topic]:visible').count(),1);await page.locator('#graph-topic').selectOption('ia');assert(await page.locator('#topic-ia .graph-evidence').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'graph overflow '+name);const download=await page.request.get(base+'/cv.pdf');assert.equal(download.status(),200);assert((await download.body()).subarray(0,4).toString()==='%PDF');assert.deepEqual(errors,[]);console.log(name+': 14 canonical routes, navigation, no overflow, PDF PASS');}finally{await context.close();}}
 const violations=accessibility.flatMap(r=>r.violations.map(v=>({viewport:r.viewport,route:r.route,id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})));
+if(violations.length)console.error('Axe findings (complete JSON): '+JSON.stringify(violations));
 assert.deepEqual(violations,[],'Automated WCAG A/AA violations');
 }finally{await writeFile('evidence/accessibility.json',JSON.stringify({scope:'Automated checks only; incomplete rules require human review',results:accessibility},null,2));await browser.close();await new Promise(r=>server.close(r))}

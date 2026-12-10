@@ -8,3 +8,6 @@ Validation: existing full route/redirect/snapshot/PDF suite, desktop + 375/390/4
 
 ## Test harness correction
 First CI attempt failed in AxeBuilder.finishRun because Playwright browser.newPage() owns an implicit single-page context. Each viewport now uses browser.newContext() and context.newPage(), with context cleanup in finally, permitting axe to create its auxiliary page. No audit rules, thresholds or coverage removed. PDF-only page remains independent. Actual full CI results pending.
+
+## Label-in-name correction
+CI reached actual accessibility analysis and reported serious `label-content-name-mismatch` findings in the shared brand and graph links. The brand name now includes its visible CM_ and Engineering in Motion text plus destination. Hero SVG names begin with the displayed abbreviations. Knowledge-graph link names use the exact rendered short title and evidence kind; the full title remains available as an accessible description and SVG tooltip. Added regression checks for all graph nodes, including inactive panels, and complete machine-readable violation logging. WCAG 2.5.3 checks remain enabled; actual axe result pending. Reference: https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch .
