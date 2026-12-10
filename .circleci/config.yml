@@ -68,3 +68,4 @@ workflows:
               only:
                 - feat/8-professional-identity
                 - master
+                - fix/portfolio-icons-links-project-previews
