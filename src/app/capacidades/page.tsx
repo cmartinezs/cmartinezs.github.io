@@ -84,7 +84,7 @@ export default function CapacidadesPage() {
             </div>
             <div className="flex flex-wrap gap-4 mt-6">
               <Link className="card-link-custom" href="/recursos-contacto/#contacto">
-                Hablemos de frontend →
+                Hablemos de frontend
               </Link>
             </div>
           </div>
@@ -136,7 +136,7 @@ export default function CapacidadesPage() {
             </div>
             <div className="flex flex-wrap gap-4 mt-6">
               <Link className="card-link-custom" href="/recursos-contacto/#contacto">
-                Hablemos de mobile →
+                Hablemos de mobile
               </Link>
             </div>
           </div>
@@ -193,7 +193,7 @@ export default function CapacidadesPage() {
             </div>
             <div className="flex flex-wrap gap-4 mt-6">
               <Link className="card-link-custom" href="/recursos-contacto/#contacto">
-                Hablemos de IA aplicada →
+                Hablemos de IA aplicada
               </Link>
             </div>
           </div>
