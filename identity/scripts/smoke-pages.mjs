@@ -31,6 +31,8 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const actual = await (await get('/publication.json')).json();
     assert.equal(actual.source, expected.source, 'Public deployment is still serving a different source');
     assert.deepEqual(actual.files, expected.files, 'Public manifest mismatch');
+    const pdf = Buffer.from(await (await get('/cv.pdf')).arrayBuffer());
+    assert.equal(hash(pdf), expected.files['cv.pdf'], 'PDF integrity mismatch');
     break;
   } catch (error) {
     if (attempt === attempts) throw error;
@@ -50,8 +52,6 @@ assert(home.includes('Construir') && home.includes('/cv/'), 'Wrong home');
 const cv = await (await get('/cv/')).text();
 assert(cv.includes('/cv.pdf'), 'Missing PDF link');
 assert(cv.includes(expected.site + '/cv/'), 'Missing CV canonical URL');
-const pdf = Buffer.from(await (await get('/cv.pdf')).arrayBuffer());
-assert.equal(hash(pdf), expected.files['cv.pdf'], 'PDF integrity mismatch');
 const sitemap = await (await get('/sitemap.xml')).text();
 assert(sitemap.includes(expected.site + '/cv/'), 'Incorrect sitemap origin');
 
