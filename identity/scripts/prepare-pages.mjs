@@ -11,6 +11,7 @@ const url=r=>'/'+(r?r+'/':'');
 for(const route of [...canonical,...legacy])assert(existsSync(join(modern,route,'index.html')),'Missing route: '+url(route));
 assert(readFileSync(join(modern,'cv.pdf')).subarray(0,4).toString()==='%PDF','Missing verified PDF');
 rmSync(stage,{recursive:true,force:true});mkdirSync(stage,{recursive:true});cpSync(modern,stage,{recursive:true});
+assert.equal(readFileSync(join(stage,'googlef1ca2ae48769ff3c.html'),'utf8'),"google-site-verification: googlef1ca2ae48769ff3c.html",'Search Console ownership verification file must retain exact bytes');
 if(!existsSync(join(stage,'favicon.ico')))cpSync(join(root,'src/app/favicon.ico'),join(stage,'favicon.ico'));
 const errorHtml=readFileSync(join(stage,'404.html'),'utf8');
 assert(errorHtml.includes('data-design-system="engineering-in-motion"')&&errorHtml.includes('noindex,nofollow'),'Invalid 404');

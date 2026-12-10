@@ -29,7 +29,7 @@ if (ci && apply) {
 function walk(dir){return readdirSync(dir).sort().flatMap(name=>{const p=join(dir,name),s=lstatSync(p);assert(!s.isSymbolicLink(),'Unexpected symlink '+p);assert(name!=='.git','Unexpected Git metadata');return s.isDirectory()?walk(p):[p];});}
 const actual=Object.fromEntries(walk(snapshot).filter(p=>p!==join(snapshot,'publication.json')).map(p=>[relative(snapshot,p).split('\\').join('/'),createHash('sha256').update(readFileSync(p)).digest('hex')]));
 assert.deepEqual(actual,manifest.files,'Snapshot integrity mismatch');
-for(const p of ['index.html','cv/index.html','cv.pdf','portfolio/index.html','.nojekyll','trayectoria/index.html'])assert(Object.hasOwn(actual,p),'Missing required file '+p);
+for(const p of ['index.html','cv/index.html','cv.pdf','portfolio/index.html','.nojekyll','trayectoria/index.html','googlef1ca2ae48769ff3c.html'])assert(Object.hasOwn(actual,p),'Missing required file '+p);
 const tmp=mkdtempSync(join(tmpdir(),'identity-pages-'));
 try{
   // Resolve/fetch outside the checkout to avoid inherited local url rewrites.
