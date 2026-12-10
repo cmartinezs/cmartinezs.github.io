@@ -1,18 +1,18 @@
 ---
 import CredentialGallery from './CredentialGallery.astro';
-import {timeline,roleCaseLinks,cases,techItems,stackCategories,maturityLabels,evidenceLinksForTech,courses,academicEvidence,labProjects,gameProjects,workMethodContent,aiEvidence} from '../data/evidence';
+import {roleAnchor,timeline,roleCaseLinks,cases,techItems,stackCategories,maturityLabels,evidenceLinksForTech,courses,academicEvidence,labProjects,gameProjects,workMethodContent,aiEvidence} from '../data/evidence';
 import {profile} from '../data/profile';
 const {kind,id}=Astro.props;
 ---
 <section class="evidence-block" id={id}>
 {kind==='trayectoria'&&<>
 <p class="eyebrow">01 / PROFESIONAL</p><h2>Trayectoria y responsabilidades</h2><p class="fine">Los relatos laborales proceden del CV y casos publicados; no sustituyen una certificación de empleo.</p>
- {timeline.map(r=><article class="evidence-row"><div><p class="eyebrow">{r.period}</p><h3>{r.company}</h3><strong>{r.role}</strong></div><div><p>{r.detail}</p>{r.context&&<p class="fine">{r.context.learning}</p>}{r.context?.domain&&<p class="fine">Dominio: {r.context.domain}</p>}{(roleCaseLinks[r.company]??[]).map(slug=><p><a class="evidence-link" href={'/portfolio/'+slug+'/'}>{cases.find(c=>c.slug===slug)?.title} ↗</a></p>)}{r.company==='Duoc UC'&&<a class="evidence-link" href="/docencia/">Material docente y repositorios ↗</a>}{!roleCaseLinks[r.company]&&r.company!=='Duoc UC'&&<p class="fine">Trayectoria declarada en CV; evidencia específica no publicada.</p>}</div></article>)}
+ {timeline.map(r=><article class="evidence-row" id={roleAnchor(r.company)}><div><p class="eyebrow">{r.period}</p><h3>{r.company}</h3><strong>{r.role}</strong></div><div><p>{r.detail}</p>{r.context&&<p class="fine">{r.context.learning}</p>}{r.context?.domain&&<p class="fine">Dominio: {r.context.domain}</p>}{(roleCaseLinks[r.company]??[]).map(slug=><p><a class="evidence-link" href={'/portfolio/'+slug+'/'}>{cases.find(c=>c.slug===slug)?.title} ↗</a></p>)}{r.company==='Duoc UC'&&<a class="evidence-link" href="/docencia/">Material docente y repositorios ↗</a>}{!roleCaseLinks[r.company]&&r.company!=='Duoc UC'&&<p class="fine">Trayectoria declarada en CV; evidencia específica no publicada.</p>}</div></article>)}
  <p>{profile.earlier}</p><p class="fine">Trayectoria anterior declarada en el CV, sin documentación laboral pública.</p><a class="outline" href="/cv/">CV completo ↗</a>
 </>}
 {kind==='stack'&&<>
 <p class="eyebrow">02 / CAPACIDADES</p><h2>Mapa tecnológico</h2><p class="fine">Clasificación cualitativa del catálogo profesional anterior. No son puntajes ni certificaciones de dominio.</p>
- {stackCategories.map(g=><details open class="evidence-group"><summary>{g.label} <span>{techItems.filter(t=>t.groups.includes(g.id)).length} tecnologías</span></summary><p>{g.description}</p><div class="tech-grid">{techItems.filter(t=>t.groups.includes(g.id)).map(t=><article><strong>{t.name}</strong><span class="tech-level">{maturityLabels[t.level]}</span><p>{t.description}{t.context?' — '+t.context:''}</p>{evidenceLinksForTech(t.id).length?evidenceLinksForTech(t.id).map(l=><a class="evidence-link" href={l.url}>{l.title} ↗</a>):<p class="fine">Experiencia declarada; artefacto específico no publicado.</p>}</article>)}</div></details>)}
+ {stackCategories.map(g=><details open class="evidence-group"><summary>{g.label} <span>{techItems.filter(t=>t.groups.includes(g.id)).length} tecnologías</span></summary><p>{g.description}</p><div class="tech-grid">{techItems.filter(t=>t.groups.includes(g.id)).map(t=><article><strong>{t.name}</strong><span class="tech-level">{t.level?maturityLabels[t.level]:'Experiencia declarada'}</span><p>{t.description}{t.context?' — '+t.context:''}</p>{evidenceLinksForTech(t.id).length?evidenceLinksForTech(t.id).map(l=><a class="evidence-link" href={l.url}>{l.title} ↗</a>):<p class="fine">Experiencia declarada; artefacto específico no publicado.</p>}<a class="evidence-link" href={'/mapa/#topic-tech-'+t.id}>Explorar relaciones ↗</a></article>)}</div></details>)}
  <div class="actions"><a class="outline" href="/portfolio/">Casos que sustentan las competencias ↗</a><a class="outline" href="/especialidades/">Especialidades ↗</a><a class="outline" href="/capacidades/">Frontend y mobile ↗</a></div>
 </>}
 {kind==='metodo'&&<>
