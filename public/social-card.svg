@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Carlos Martínez Sánchez — Engineering in Motion</title>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#3a443b" stroke-width="1"/></pattern></defs>
+<rect width="1200" height="630" fill="#101310"/><rect x="780" y="0" width="420" height="630" fill="url(#grid)" opacity=".55"/>
+<path d="M60 60H1140M60 570H1140" stroke="#3a443b"/>
+<g font-family="system-ui,Arial,sans-serif" fill="#f2f4e9">
+<text x="64" y="123" font-size="32" font-weight="800">CM<tspan fill="#e1ff79">_</tspan></text>
+<text x="155" y="119" font-size="20" letter-spacing="3" fill="#c5cec1">ENGINEERING IN MOTION</text>
+<text x="64" y="242" font-size="62" font-weight="780">Carlos Martínez</text><text x="64" y="314" font-size="62" font-weight="780">Sánchez<tspan fill="#e1ff79">.</tspan></text>
+<text x="67" y="388" font-size="29" fill="#c5cec1">Senior Software Engineer &amp; Technical Leader</text>
+<text x="67" y="440" font-size="24" fill="#e1ff79">Java / Spring · Arquitectura · IA aplicada</text>
+<text x="67" y="538" font-size="19" fill="#c5cec1">PORTAFOLIO PROFESIONAL · CHILE</text>
+<text x="1135" y="538" text-anchor="end" font-size="19" fill="#e1ff79">cmartinezs.github.io</text>
+</g>
+<g fill="none" stroke="#788779"><circle cx="990" cy="298" r="127" stroke-dasharray="4 8"/><circle cx="990" cy="298" r="91"/><path d="M900 208L1080 388M1080 208L900 388" stroke-dasharray="5 6"/></g>
+<circle cx="990" cy="298" r="57" fill="#e1ff79"/><text x="990" y="310" text-anchor="middle" fill="#101310" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="33">CM_</text>
+</svg>

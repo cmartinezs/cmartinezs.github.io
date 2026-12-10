@@ -21,6 +21,8 @@ jobs:
       - run:
           name: Install dependencies
           working_directory: ~/project/identity
+          environment:
+            PUPPETEER_SKIP_DOWNLOAD: "true"
           command: |
             node --version
             npm --version
@@ -55,6 +57,16 @@ jobs:
             node identity/scripts/prepare-pages.mjs
             node identity/scripts/verify-release.mjs
             tar -czf pages-release.tar.gz -C .pages-build .
+      - run:
+          name: Lighthouse quality baseline on production snapshot
+          working_directory: ~/project/identity
+          command: |
+            export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+            test -x "$CHROME_PATH"
+            npm run test:lighthouse
+      - store_artifacts:
+          path: identity/.lighthouseci
+          destination: lighthouse
       - store_artifacts:
           path: .pages-build
           destination: pages-release

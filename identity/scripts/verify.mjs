@@ -10,6 +10,10 @@ const server=createServer(async(req,res)=>{try{let p=resolve(root,'.'+new URL(re
 await new Promise(r=>server.listen(4173,'127.0.0.1',r));const browser=await chromium.launch();await mkdir('evidence',{recursive:true});
 const accessibility=[];
 try{const base='http://127.0.0.1:4173';const pdfPage=await browser.newPage();await pdfPage.goto(base+'/cv/');await pdfPage.pdf({path:'dist/cv.pdf',format:'A4',margin:{top:'12mm',bottom:'12mm',left:'15mm',right:'15mm'}});await pdfPage.close();
+const socialContext=await browser.newContext({viewport:{width:1200,height:630},deviceScaleFactor:1});try{
+ const social=await socialContext.newPage();const response=await social.goto(base+'/social-card.svg');assert.equal(response.status(),200);
+ await social.locator('svg').screenshot({path:'dist/social-card.png',animations:'disabled'});
+}finally{await socialContext.close();}
 for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile-375',{width:375,height:812}],['mobile',{width:390,height:844}],['mobile-430',{width:430,height:932}]]){const context=await browser.newContext({viewport,reducedMotion:'reduce'});try{const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));for(const route of ["/","/certificaciones/","/contacto/","/cv/","/portfolio/","/portfolio/fulfillment/","/portfolio/technical-leadership/","/portfolio/applied-ai/","/portfolio/reliquidacion-tarifaria/","/portfolio/mediciones-operacionales/","/portfolio/portabilidad-financiera/","/portfolio/salesforce-oauth2/","/evidencia/","/mapa/"]){const res=await page.goto(base+route,{waitUntil:'domcontentloaded'});assert.equal(res.status(),200,route);assert.equal(await page.locator('h1').count(),1,route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'overflow '+name+' '+route);
 const expectedNav=route.startsWith('/portfolio/')?'/portfolio/':['/cv/','/evidencia/','/mapa/','/certificaciones/'].includes(route)?route:null;
 const current=page.locator('nav[aria-label="Principal"] a[aria-current]');
