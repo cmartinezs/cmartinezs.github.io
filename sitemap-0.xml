@@ -1,24 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-<url><loc>https://cmartinezs.github.io/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/ai/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/arquitectura/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/backend/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/capacidades/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/casos/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/certificaciones/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/contacto/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/docencia/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/especialidades/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/experiencia/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/frontend/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/keygo/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/mentoria/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/mobile/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/profesional/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/proyectos/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/recursos/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/recursos-contacto/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/trayectoria/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-<url><loc>https://cmartinezs.github.io/videojuegos/</loc><lastmod>2026-12-10T18:11:12.578Z</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://cmartinezs.github.io/</loc></url><url><loc>https://cmartinezs.github.io/certificaciones/</loc></url><url><loc>https://cmartinezs.github.io/contacto/</loc></url><url><loc>https://cmartinezs.github.io/cv/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/fulfillment/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/technical-leadership/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/applied-ai/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/reliquidacion-tarifaria/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/mediciones-operacionales/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/portabilidad-financiera/</loc></url><url><loc>https://cmartinezs.github.io/portfolio/salesforce-oauth2/</loc></url><url><loc>https://cmartinezs.github.io/evidencia/</loc></url><url><loc>https://cmartinezs.github.io/mapa/</loc></url></urlset>
