@@ -29,6 +29,11 @@ try{
  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),manifest.site+'/cv/','CV canonical origin');
  assert.equal(await page.locator('a[href="'+manifest.site+'"]').textContent(),new URL(manifest.site).hostname,'CV website label');
  const sitemap=await(await page.request.get(base+'/sitemap.xml')).text();assert(sitemap.includes(manifest.site+'/cv/'),'Release sitemap origin');
+ await page.goto(base+'/evidencia/');
+ for(const id of ['trayectoria','stack','metodo','docencia','credenciales','laboratorios','ia'])assert.equal(await page.locator('#'+id).count(),1,'Evidence section '+id);
+ for(const link of await page.locator('a[href^="/"]').evaluateAll(els=>els.map(e=>e.getAttribute('href')))){const r=await page.request.get(new URL(link,base).href.split('#')[0]);assert.equal(r.status(),200,'Evidence link '+link);}
+ await page.goto(base+'/portfolio/');
+ assert.equal(await page.locator('.case-row').count(),7,'Complete professional case inventory');
  const pdf=await page.request.get(base+'/cv.pdf');assert.equal(pdf.status(),200);assert((await pdf.body()).subarray(0,4).toString()==='%PDF');
  await page.close();
  console.log('PASS: '+paths.length+' HTTP routes, five legacy anchors, Next-to-Astro navigation, CV and PDF');

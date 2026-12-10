@@ -9,7 +9,7 @@ const legacy = resolve(root, 'out');
 const modern = resolve(root, 'identity/dist');
 const stage = resolve(root, '.pages-build');
 const routes = ['', 'ai', 'arquitectura', 'backend', 'capacidades', 'casos', 'certificaciones', 'contacto', 'docencia', 'especialidades', 'experiencia', 'frontend', 'keygo', 'mentoria', 'mobile', 'profesional', 'proyectos', 'recursos-contacto', 'recursos', 'trayectoria', 'videojuegos'];
-const newRoutes = ['', 'cv', 'portfolio', 'portfolio/fulfillment', 'portfolio/technical-leadership', 'portfolio/applied-ai'];
+const newRoutes = ['', 'cv', 'portfolio', 'portfolio/fulfillment', 'portfolio/technical-leadership', 'portfolio/applied-ai', 'portfolio/reliquidacion-tarifaria', 'portfolio/mediciones-operacionales', 'portfolio/portabilidad-financiera', 'portfolio/salesforce-oauth2', 'evidencia'];
 for (const route of routes) assert(existsSync(join(legacy, route, 'index.html')), 'Missing legacy route: /'+route);
 for (const route of newRoutes) assert(existsSync(join(modern, route, 'index.html')), 'Missing Astro route: /'+route);
 assert(readFileSync(join(modern,'cv.pdf')).subarray(0,4).toString()==='%PDF','Missing verified PDF');

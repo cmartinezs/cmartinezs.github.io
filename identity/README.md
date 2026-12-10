@@ -36,3 +36,6 @@ CircleCI builds Astro, generates the CV PDF, builds the legacy Next.js export an
 5. Open `cloudflare-preview` in CircleCI. Its deployment and smoke steps report the actual URL, also stored in the `preview-deployment/preview.json` artifact. Aliases use a readable branch name and a digest to avoid collisions.
 
 Put credentials directly in CircleCI contexts. No DNS changes are required.
+
+## Evidence-rich content increment (#9)
+Reuses the prior site's published case, technology, experience, credential, course and laboratory catalogues rather than recreating them. Seven case routes, evidence hub with seven sections, 11 Astro routes and legacy route preservation. Existing CV stays concise. Legacy date discrepancies (Veolia start; AWS Academy badge year) need reconciliation with original documents; timeline follows approved CV and AWS year is omitted in the evidence hub until verified. Public source links demonstrate existence, not employment or unverified production results. Corporate private development remains explicitly labeled. Branch preview required before acceptance.
