@@ -66,8 +66,8 @@ const hostname = body.result.subdomain;
 assert(/^[a-z0-9][a-z0-9-]*\.pages\.dev$/.test(hostname ?? ''), 'Unexpected Cloudflare project hostname');
 console.log('Cloudflare Pages project: ' + hostname);
 
-// Cloudflare normalizes branch aliases. Keep distinct source branches distinct after normalization.
-const slug = branch.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+// Pages truncated the preview alias at 28 characters. Leave room for the digest.
+const slug = branch.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 7).replace(/-$/, '');
 const digest = createHash('sha256').update(branch).digest('hex').slice(0, 12);
 const alias = slug ? `preview-${slug}-${digest}` : `preview-${digest}`;
 const origin = `https://${alias}.${hostname}`;
