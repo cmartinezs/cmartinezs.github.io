@@ -45,7 +45,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+          href="https://cdn.jsdelivr.net/npm/devicon@2.18.0/devicon.min.css"
         />
         <script
           type="application/ld+json"

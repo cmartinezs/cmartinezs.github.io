@@ -1,0 +1,11 @@
+import { chromium } from '@playwright/test';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('dist');const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.pdf':'application/pdf'};
+const server=createServer(async(req,res)=>{try{let p=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+'/')&&p!==root)throw Error();if(!extname(p))p=resolve(p,'index.html');const b=await readFile(p);res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});res.end(b)}catch{res.writeHead(404);res.end('Not found')}});
+await new Promise(r=>server.listen(4173,'127.0.0.1',r));const browser=await chromium.launch();await mkdir('evidence',{recursive:true});
+try{const base='http://127.0.0.1:4173';const pdfPage=await browser.newPage();await pdfPage.goto(base+'/cv/');await pdfPage.pdf({path:'dist/cv.pdf',format:'A4',margin:{top:'12mm',bottom:'12mm',left:'15mm',right:'15mm'}});await pdfPage.close();
+for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){const page=await browser.newPage({viewport,reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(String(e)));for(const route of ['/','/cv/','/portfolio/','/portfolio/fulfillment/','/portfolio/technical-leadership/','/portfolio/applied-ai/']){const res=await page.goto(base+route);assert.equal(res.status(),200,route);assert.equal(await page.locator('h1').count(),1,route);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'overflow '+name+' '+route);if(['/','/cv/','/portfolio/'].includes(route))await page.screenshot({path:'evidence/'+name+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:true});}await page.goto(base+'/');await page.getByRole('link',{name:'Explorar mi CV'}).click();assert(page.url().endsWith('/cv/'));const download=await page.request.get(base+'/cv.pdf');assert.equal(download.status(),200);assert((await download.body()).subarray(0,4).toString()==='%PDF');assert.deepEqual(errors,[]);await page.close();console.log(name+': six routes, navigation, no overflow, PDF PASS');}
+}finally{await browser.close();await new Promise(r=>server.close(r))}

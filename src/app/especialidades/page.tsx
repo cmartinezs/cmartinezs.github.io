@@ -146,7 +146,7 @@ export default function EspecialidadesPage() {
             <div className="flex flex-wrap gap-4 mt-6">
               <Link className="card-link-custom" href="/recursos-contacto/#contacto">
                 Solicitar revisión de arquitectura
-</Link>
+              </Link>
             </div>
           </div>
         </section>

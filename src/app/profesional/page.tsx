@@ -107,7 +107,7 @@ export default function ProfesionalPage() {
                   </div>
                   <Link className="card-link-custom mt-2" href={path.href}>
                     Explorar {path.label}
-</Link>
+                  </Link>
                 </GlassCard>
               ))}
             </div>

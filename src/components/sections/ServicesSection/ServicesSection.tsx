@@ -39,7 +39,7 @@ export function ServicesSection() {
         <div className="mt-4">
           <Link className="card-link-custom" href="/especialidades/">
             Ver todas las especialidades
-</Link>
+          </Link>
         </div>
 
         {/* ── Capacidades complementarias ─────────────────────────── */}
@@ -57,7 +57,7 @@ export function ServicesSection() {
           <div className="mt-4">
             <Link className="card-link-custom" href="/capacidades/">
               Ver capacidades complementarias
-</Link>
+            </Link>
           </div>
         </div>
       </div>

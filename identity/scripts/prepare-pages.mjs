@@ -1,0 +1,33 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, lstatSync } from 'node:fs';
+import { join, resolve, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const root = process.cwd();
+const legacy = resolve(root, 'out');
+const modern = resolve(root, 'identity/dist');
+const stage = resolve(root, '.pages-build');
+const routes = ['', 'ai', 'arquitectura', 'backend', 'capacidades', 'casos', 'certificaciones', 'contacto', 'docencia', 'especialidades', 'experiencia', 'frontend', 'keygo', 'mentoria', 'mobile', 'profesional', 'proyectos', 'recursos-contacto', 'recursos', 'trayectoria', 'videojuegos'];
+const newRoutes = ['', 'cv', 'portfolio', 'portfolio/fulfillment', 'portfolio/technical-leadership', 'portfolio/applied-ai'];
+for (const route of routes) assert(existsSync(join(legacy, route, 'index.html')), 'Missing legacy route: /'+route);
+for (const route of newRoutes) assert(existsSync(join(modern, route, 'index.html')), 'Missing Astro route: /'+route);
+assert(readFileSync(join(modern,'cv.pdf')).subarray(0,4).toString()==='%PDF','Missing verified PDF');
+rmSync(stage,{recursive:true,force:true}); mkdirSync(stage,{recursive:true});
+cpSync(legacy,stage,{recursive:true}); cpSync(modern,stage,{recursive:true});
+for (const route of newRoutes) {
+  const file=join(stage,route,'index.html');
+  const html=readFileSync(file,'utf8');
+  assert(html.includes('noindex,nofollow'),'Expected preview robots policy: '+route);
+  writeFileSync(file,html.replace('noindex,nofollow','index,follow'));
+}
+const paths=[...new Set([...routes,...newRoutes])];
+const site='https://cmartinezs.github.io';
+writeFileSync(join(stage,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(r=>'<url><loc>'+site+'/'+(r?r+'/':'')+'</loc></url>').join('')+'</urlset>\n');
+writeFileSync(join(stage,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n');
+writeFileSync(join(stage,'.nojekyll'),'');
+function walk(dir){return readdirSync(dir).sort().flatMap(name=>{const p=join(dir,name),s=lstatSync(p);assert(!s.isSymbolicLink(),'Unexpected symlink '+p);return s.isDirectory()?walk(p):[p];});}
+const files=Object.fromEntries(walk(stage).map(p=>[relative(stage,p).split('\\').join('/'),createHash('sha256').update(readFileSync(p)).digest('hex')]));
+const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+writeFileSync(join(stage,'publication.json'),JSON.stringify({source,legacyRoutes:routes.length,astroRoutes:newRoutes.length,files},null,2)+'\n');
+console.log('PASS: '+paths.length+' unique routes, verified PDF, static publication snapshot; source '+source);

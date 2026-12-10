@@ -53,10 +53,10 @@ export default function TrayectoriaPage() {
             <div className="flex flex-wrap gap-4">
               <Link className="card-link-custom" href="/especialidades/">
                 Ver especialidades
-</Link>
+              </Link>
               <Link className="card-link-custom" href="/proyectos/">
                 Ver proyectos
-</Link>
+              </Link>
             </div>
           </div>
         </div>
