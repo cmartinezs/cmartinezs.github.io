@@ -47,6 +47,10 @@ for (const route of routes) {
   if (preview) assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, 'Preview must not be indexed');
   checks.push({ route, status: 200 });
 }
+assert.deepEqual([...routes].sort(),[...expected.contentRoutes].sort(),'Public content route inventory');
+const missing=await fetch(origin+'/__portfolio_missing_route__/',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+assert.equal(missing.status,404,'Missing public route must return HTTP 404');
+assert((await missing.text()).includes('data-design-system="engineering-in-motion"'),'Public 404 must use shared shell');
 const home = await (await get('/')).text();
 assert(home.includes('Construir') && home.includes('/cv/'), 'Wrong home');
 const cv = await (await get('/cv/')).text();
@@ -57,6 +61,6 @@ assert(sitemap.includes(expected.site + '/cv/'), 'Incorrect sitemap origin');
 
 mkdirSync('release-evidence', { recursive: true });
 writeFileSync('release-evidence/smoke.json', JSON.stringify({
-  source: expected.source, origin, checks, pdf: 'sha256 PASS', sitemap: 'PASS',
+  source: expected.source, origin, checks, pdf: 'sha256 PASS', sitemap: 'PASS', errorPage: 'HTTP 404 / shared shell PASS',
 }, null, 2));
 console.log('PASS ' + checks.length + ' public routes, exact CV PDF, manifest and sitemap: ' + origin);
