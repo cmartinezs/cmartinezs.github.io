@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve, extname, sep } from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve('.pages-build');
@@ -20,6 +21,39 @@ try{
  assert.equal(manifest.publicationFramework,'astro');assert.equal(paths.length,14);assert.equal(Object.keys(manifest.redirectRoutes).length,18);
  assert(!Object.keys(manifest.files).some(p=>p.startsWith('_next/')||p.split('/').some(s=>s.startsWith('__next.'))||p.split('/').at(-1)==='index.txt'));
  for(const path of paths){const r=await page.request.get(base+path);assert.equal(r.status(),200,path);assert((await r.text()).includes('data-design-system="engineering-in-motion"'),'Legacy layout leaked: '+path);}
+ const seo=[];
+ for(const route of paths){
+   await page.goto(base+route,{waitUntil:'domcontentloaded'});
+   const info=await page.evaluate(()=>({
+     title:document.title,description:document.querySelector('meta[name="description"]')?.content,
+     canonical:document.querySelector('link[rel="canonical"]')?.href,
+     robots:document.querySelector('meta[name="robots"]')?.content,
+     og:Object.fromEntries(Array.from(document.querySelectorAll('meta[property^="og:"]')).map(m=>[m.getAttribute('property'),m.content])),
+     twitter:document.querySelector('meta[name="twitter:card"]')?.content,
+     json:Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(s=>JSON.parse(s.textContent))
+   }));
+   assert(info.title&&info.description?.trim(),'Missing metadata '+route);
+   assert.equal(info.canonical,manifest.site+route,'Canonical '+route);
+   assert.equal(info.robots,'index,follow','Production snapshot robots '+route);
+   assert.equal(info.og['og:title'],info.title);assert.equal(info.og['og:description'],info.description);
+   assert.equal(info.og['og:url'],info.canonical);assert.equal(info.og['og:image'],manifest.site+'/social-card.png');
+   assert.equal(info.twitter,'summary_large_image');
+   if(route==='/'||route==='/cv/'){
+     assert.equal(info.json.length,1);const profile=info.json[0];
+     assert.equal(profile['@type'],'ProfilePage');assert.equal(profile.mainEntity['@type'],'Person');
+     assert.equal(profile.mainEntity['@id'],manifest.site+'/#person');assert(profile.mainEntity.name&&profile.mainEntity.sameAs.length===2);
+   }else assert.equal(info.json.length,0);
+   seo.push({route,title:info.title,description:info.description});
+ }
+ assert.equal(new Set(seo.map(x=>x.title)).size,paths.length,'Duplicate titles');
+ assert.equal(new Set(seo.map(x=>x.description)).size,paths.length,'Duplicate descriptions');
+ const social=await page.request.get(base+'/social-card.png');assert.equal(social.status(),200);
+ const png=await social.body();assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
+ assert.equal(createHash('sha256').update(png).digest('hex'),manifest.files['social-card.png']);
+ const xml=await(await page.request.get(base+'/sitemap.xml')).text();
+ const parsed=await page.evaluate(xml=>{const doc=new DOMParser().parseFromString(xml,'application/xml');return {error:!!doc.querySelector('parsererror'),urls:Array.from(doc.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9','loc')).map(n=>n.textContent)};},xml);
+ assert(!parsed.error,'Invalid sitemap XML');assert.deepEqual(parsed.urls.sort(),paths.map(p=>manifest.site+p).sort(),'Sitemap exact inventory');
+ console.log('PASS '+seo.length+' unique SEO metadata records, profile JSON-LD, social image and sitemap XML');
  const navigationAnchors={'/certificaciones/':['inicio','destacadas','formacion','contacto'],'/contacto/':['inicio','canales','formulario'],'/evidencia/':['trayectoria','stack','metodo','docencia','metodo-docente','credenciales','laboratorios','ia','especialidades','backend','arquitectura','mentoria','capacidades','frontend','mobile','servicios','alianzas','recursos','articulos','keygo','aprendizajes','videojuegos','gendigital','desarrollo-independiente','base-profesional']};
  // Validate every unique destination against the actual canonical HTML before following any redirect.
  // Aggregate missing/duplicate IDs so one failure cannot conceal another.

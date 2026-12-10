@@ -36,6 +36,10 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const verificationFile='googlef1ca2ae48769ff3c.html';
     const verification=Buffer.from(await (await get('/'+verificationFile)).arrayBuffer());
     assert.equal(hash(verification),expected.files[verificationFile],'Search Console verification file integrity mismatch');
+    for(const asset of ['sitemap.xml','social-card.png']){
+      const response=await get('/'+asset);const bytes=Buffer.from(await response.arrayBuffer());
+      assert.equal(hash(bytes),expected.files[asset],'Public asset integrity '+asset);
+    }
     break;
   } catch (error) {
     if (attempt === attempts) throw error;
@@ -48,6 +52,9 @@ for (const route of routes) {
   const response = await get(route);
   assert((response.headers.get('content-type') ?? '').includes('text/html'), 'Expected HTML ' + route);
   if (preview) assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, 'Preview must not be indexed');
+  const html=await response.text();
+  assert(html.includes('index,follow'),'Missing release snapshot indexing policy '+route);
+  if(!preview)assert(!/\bnoindex\b/i.test(response.headers.get('x-robots-tag')??''),'Production X-Robots-Tag blocks indexing '+route);
   checks.push({ route, status: 200 });
 }
 assert.deepEqual([...routes].sort(),[...expected.contentRoutes].sort(),'Public content route inventory');
@@ -63,9 +70,11 @@ assert(cv.includes('/cv.pdf'), 'Missing PDF link');
 assert(cv.includes(expected.site + '/cv/'), 'Missing CV canonical URL');
 const sitemap = await (await get('/sitemap.xml')).text();
 assert(sitemap.includes(expected.site + '/cv/'), 'Incorrect sitemap origin');
+const robots=await(await get('/robots.txt')).text();
+assert(robots.includes('Sitemap: '+expected.site+'/sitemap.xml'),'Missing sitemap declaration');
 
 mkdirSync('release-evidence', { recursive: true });
 writeFileSync('release-evidence/smoke.json', JSON.stringify({
-  source: expected.source, origin, checks, redirects, pdf: 'sha256 PASS', searchConsoleVerification: 'HTTP 200 / sha256 PASS', sitemap: 'PASS', errorPage: 'HTTP 404 / shared shell PASS',
+  source: expected.source, origin, checks, redirects, pdf: 'sha256 PASS', searchConsoleVerification: 'HTTP 200 / sha256 PASS', sitemap: 'HTTP 200 / sha256 PASS', socialCard: 'HTTP 200 / sha256 PASS', errorPage: 'HTTP 404 / shared shell PASS',
 }, null, 2));
 console.log('PASS ' + checks.length + ' canonical public routes, '+redirects.length+' redirect documents, exact CV PDF, manifest and sitemap: ' + origin);

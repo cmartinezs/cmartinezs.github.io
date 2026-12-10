@@ -45,3 +45,5 @@
  .pillar-strip article{padding:18px 12px}
  .graph-evidence article a{display:flex;align-items:center;min-height:44px}
 }
+
+@media screen{.resume .cv-external{color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}}
