@@ -17,7 +17,7 @@ export const profile = {
  {company:'Imagemaker S.A.',role:'Ingeniero de Software',period:'Oct. 2018 – Jun. 2019',detail:'APIs REST y refactorización de aplicaciones bancarias, AngularJS y migración de funcionalidades hacia AWS serverless para documentación electrónica. Java, Spring, JUnit, Oracle, MySQL, AWS Lambda y API Gateway.'}
  ],
  earlier:'Suez Advanced Solutions (Java/J2EE, Oracle, PL/SQL); everis Chile (Java/JEE y Spring, proyectos públicos); Woodtech (Java, JSF y Spring); Futuro K-Paz (relator Java); Concha y Toro (TI/SAP).',
- links:{website:'https://cmartinezs.github.io',email:'carlos.f.martinez.s@gmail.com',github:'https://github.com/cmartinezs',linkedin:'https://www.linkedin.com/in/cfms'}
+ links:{website:(import.meta.env.PUBLIC_SITE_URL ?? 'https://cmartinezs.github.io'),email:'carlos.f.martinez.s@gmail.com',github:'https://github.com/cmartinezs',linkedin:'https://www.linkedin.com/in/cfms'}
 };
 export const cases = [
  {slug:'fulfillment',number:'01',title:'Decisiones de fulfillment',category:'DESARROLLO / ARQUITECTURA',context:'Mercado Libre · 2022–2024',problem:'Asignar pedidos considerando stock, ubicación, capacidad y condiciones operacionales de almacenes.',contribution:'Desarrollo y evolución de servicios de asignación logística; participación en diseño backend, integraciones cloud, revisiones y estándares.',decision:'Reglas operacionales y servicios distribuidos como dimensiones centrales del problema.',result:'Servicios evolucionados para asignación logística; el impacto cuantitativo no se publica.',limit:'Resumen profesional; sin topología interna, código ni datos de la compañía.',nodes:['Pedido','Reglas de asignación','Operación logística']},

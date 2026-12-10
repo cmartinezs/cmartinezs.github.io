@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "Carlos Martínez | Senior Software Engineer",
   description:
     "Senior Software Engineer en Chile. Más de 15 años construyendo software backend, APIs, sistemas distribuidos y productos digitales. Java, Spring Boot, cloud e IA aplicada.",
-  metadataBase: new URL("https://cmartinezs.github.io"),
+  metadataBase: new URL(process.env.PUBLIC_SITE_URL ?? "https://cmartinezs.github.io"),
   robots: { index: true, follow: true },
   authors: [{ name: "Carlos Martínez Sánchez" }],
   openGraph: {

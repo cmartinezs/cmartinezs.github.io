@@ -1,4 +1,8 @@
 version: 2.1
+parameters:
+  bootstrap-cloudflare-preview:
+    type: boolean
+    default: false
 jobs:
   identity-preview:
     docker:
@@ -8,6 +12,7 @@ jobs:
     environment:
       CI: "true"
       ASTRO_TELEMETRY_DISABLED: "1"
+      PUBLIC_SITE_URL: "https://cmartinezs.github.io"
     steps:
       - checkout
       - run:
@@ -48,7 +53,7 @@ jobs:
             pnpm install --frozen-lockfile
             NEXT_TELEMETRY_DISABLED=1 pnpm build
       - run:
-          name: Prepare and validate gh-pages snapshot
+          name: Prepare and validate static release snapshot
           command: |
             node identity/scripts/prepare-pages.mjs
             node identity/scripts/verify-release.mjs
@@ -59,13 +64,71 @@ jobs:
       - store_artifacts:
           path: pages-release.tar.gz
           destination: pages-release.tar.gz
+      - persist_to_workspace:
+          root: .
+          paths:
+            - .pages-build
+  github-pages-production:
+    docker:
+      - image: cimg/node:22.20
+    resource_class: medium
+    working_directory: ~/project
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Publish the verified master snapshot to gh-pages
+          command: node identity/scripts/publish-pages.mjs --apply
+      - run:
+          name: Verify public GitHub Pages deployment
+          command: node identity/scripts/smoke-pages.mjs
+      - store_artifacts:
+          path: release-evidence
+          destination: production-evidence
+  cloudflare-preview:
+    docker:
+      - image: cimg/node:22.20
+    resource_class: medium
+    working_directory: ~/project
+    environment:
+      CLOUDFLARE_PAGES_PROJECT: "cmartinezs-identity"
+      CLOUDFLARE_BOOTSTRAP_PROJECT: "<< pipeline.parameters.bootstrap-cloudflare-preview >>"
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Upload the verified branch snapshot to Cloudflare Pages
+          command: node identity/scripts/deploy-cloudflare.mjs
+      - run:
+          name: Verify the Cloudflare preview and report its URL
+          command: node identity/scripts/smoke-pages.mjs --preview
+      - store_artifacts:
+          path: release-evidence
+          destination: preview-deployment
 workflows:
   identity-validation:
     jobs:
       - identity-preview:
           filters:
             branches:
-              only:
-                - feat/8-professional-identity
+              ignore: gh-pages
+      - github-pages-production:
+          requires:
+            - identity-preview
+          context: personal-identity-production
+          serial-group: << pipeline.project.slug >>/github-pages-production
+          filters:
+            branches:
+              only: master
+      - cloudflare-preview:
+          requires:
+            - identity-preview
+          context: personal-identity-preview
+          serial-group: << pipeline.project.slug >>/cloudflare-preview/<< pipeline.git.branch >>
+          filters:
+            branches:
+              ignore:
                 - master
-                - fix/portfolio-icons-links-project-previews
+                - gh-pages

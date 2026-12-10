@@ -10,14 +10,41 @@ GitHub Actions validation is blocked by an account billing issue confirmed on 20
 
 Connect the personal repository in CircleCI and choose the existing configuration on `feat/8-professional-identity`. Run the pipeline on that branch. Inspect Artifacts: preview, evidence, and package-lock.json. The initial install generates a lockfile if absent; retrieve and commit it before release. Validate the public-safe contents before deployment. GitHub Pages deployment remains a separate gate; if account billing continues to prevent Actions, agree on a different deployment path without modifying the live site prematurely.
 
-## Branch-based release (RS-PAGES pattern)
+## Continuous delivery
 
-CircleCI validates Astro, then builds the existing Next export and overlays the six new routes on the legacy site. It produces `pages-release.tar.gz` containing only public output, a sitemap, .nojekyll and SHA-256 manifest. The isolated preview keeps noindex; only the release snapshot is indexable. Old routes, certificates and assets are retained. The existing GitHub deployment workflow becomes manual-only in this PR.
+CircleCI builds Astro, generates the CV PDF, builds the legacy Next.js export and validates the combined static snapshot. Its canonical origin is `https://cmartinezs.github.io`. The build job exposes the snapshot and its manifest as artifacts and passes the same files to the applicable deployment job.
 
-After human acceptance and merging, the master pipeline must succeed. Download the **master** artifact, extract it to a new local directory, and from the personal repository run:
+| Source branch | Delivery | CircleCI context |
+| --- | --- | --- |
+| `master` | GitHub Pages from the root of the generated `gh-pages` branch | `personal-identity-production` |
+| Any other source branch | Cloudflare Pages preview with a stable branch URL | `personal-identity-preview` |
 
-```sh
-node identity/scripts/publish-pages.mjs /path/to/extracted-release
-node identity/scripts/publish-pages.mjs /path/to/extracted-release --apply
-````
-The publisher checks every file hash and that the source commit equals current remote master. It creates or updates an independent gh-pages branch using ordinary Git credentials and a non-force push. Never merge gh-pages back. Configure Settings > Pages > Deploy from a branch > gh-pages > / (root) only after the branch contains the accepted artifact. Verify public URLs, PDF, and previous routes. If GitHub's internal Pages deployment is also blocked by billing, use the same static snapshot with Cloudflare instead. No tokens or automatic publish were configured.
+`gh-pages` is generated output. Do not use it as a source branch or merge it back into `master`. Both publishers verify the source SHA, confirm the snapshot integrity and refuse stale branch heads before publishing. The smoke check verifies public HTML routes, the manifest, PDF integrity and sitemap. Cloudflare previews must return `X-Robots-Tag: noindex`.
+
+### One-time GitHub Pages setup
+
+1. Give a fine-grained personal access token owned by a repository admin access to this repository only, with **Contents: Read and write**. Store it as `GITHUB_PAGES_TOKEN` in `personal-identity-production`. Set `GITHUB_PAGES_AUTHOR_EMAIL` to an email verified by that GitHub account.
+2. Verify the context is restricted to this project and `pipeline.git.branch == "master" and not job.ssh.enabled`.
+3. The first accepted `master` pipeline can seed `gh-pages`. In **Settings → Pages**, select **Deploy from a branch**, branch `gh-pages`, folder `/ (root)` after the branch exists. If the first smoke check completes before the source is switched, rerun the workflow after switching. Verify the published site at `https://cmartinezs.github.io`.
+
+### One-time Cloudflare preview setup
+
+1. Create the `cmartinezs-identity` Pages project using Direct Upload in a personal account. Reserve `master` as the Cloudflare production branch. The workflow uploads only to aliases beginning with `preview-`.
+2. Create a token with **Account → Cloudflare Pages → Edit** for that account only. Store it as `CLOUDFLARE_API_TOKEN`, with `CLOUDFLARE_ACCOUNT_ID`, in the `personal-identity-preview` context.
+3. Restrict that context to this project and `pipeline.git.branch != "master" and pipeline.git.branch != "gh-pages" and not job.ssh.enabled`. Keep fork secret sharing disabled. Give repository branch write access only to people trusted to run the preview workflow.
+4. If the project has not been created yet, manually trigger a source branch pipeline with `bootstrap-cloudflare-preview` set to `true`. The job creates the configured Direct Upload project only when it is missing. Subsequent pushes use the existing project.
+5. Open `cloudflare-preview` in CircleCI. Its deployment and smoke steps report the actual URL, also stored in the `preview-deployment/preview.json` artifact. Aliases use a readable branch name and a digest to avoid collisions.
+
+Put credentials directly in CircleCI contexts. No DNS changes are required.
+
+## Evidence-rich content increment (#9)
+Reuses the prior site's published case, technology, experience, credential, course and laboratory catalogues rather than recreating them. Seven case routes, evidence hub with seven sections, 11 Astro routes and legacy route preservation. Existing CV stays concise. Legacy date discrepancies (Veolia start; AWS Academy badge year) need reconciliation with original documents; timeline follows approved CV and AWS year is omitted in the evidence hub until verified. Public source links demonstrate existence, not employment or unverified production results. Corporate private development remains explicitly labeled. Branch preview required before acceptance.
+
+## Unified visual identity and evidence-first navigation
+All 20 former Next page URLs now have native Astro implementations in the same design system. Preserve established URLs and public navigation anchors; Next source stays available and its existing output/assets remain in the release snapshot for compatibility. Home features 4 professional badges; /certificaciones/ exposes all 5 digital credentials and 7 document-backed courses with original images and issuer links. No new proof of employment or product maturity inferred from links. Technology catalogue distinguishes claim with specific related evidence from self-described experience lacking a public artefact. The contact form still opens mail clients without server submissions. Verify 31 HTML routes, shared shell, certificate assets, credential counts, desktop/mobile overflow and contact topic selection. External issuer availability remains outside the local test gate.
+
+## Knowledge graph — evidence-first exploration
+`/mapa/` connects the existing 39 unique technology catalogue entries and six professional dimensions to explicitly curated case, role, credential, course and public-source nodes. Links are real navigable anchors; relationship labels distinguish evidence types and limitations. Unmapped technologies remain visible as declared capabilities without fabricated links. Static fallback exposes every topic without JavaScript; interactive select supports shareable topic hashes, mobile and keyboard navigation. Graph evidence is curated, not inferred from technology proximity. Tests cover node navigation, missing evidence, URL selection and layout. Prior unified-shell CI reported failure; no authenticated logs available, so no confirmed root cause. Test navigation now uses DOM readiness rather than waiting on third-party imagery and verifies contact initialization explicitly. Production remains unchanged.
+
+## Error page release contract
+The Next export includes generated `404/index.html`. Do not count it as a content route or allow its legacy layout to ship. Astro `404.astro` supplies the static host-level `404.html` with the shared shell and noindex. The staged export removes the known Next-generated error routes, asserts the exact content inventory and records it in the manifest. Local and public smoke tests verify an unknown URL returns HTTP 404 with the new shell. The sitemap contains only the 32 content routes.
