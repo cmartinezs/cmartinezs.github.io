@@ -11,7 +11,7 @@ const server=createServer(async(req,res)=>{try{
  if(p!==root&&!p.startsWith(root+sep))throw Error('outside');
  if(!extname(p))p=resolve(p,'index.html');
  const b=await readFile(p);res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});res.end(b);
-}catch{res.writeHead(404);res.end('Not found')}});
+}catch{res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'});res.end(await readFile(resolve(root,'404.html')))}});
 await new Promise(r=>server.listen(4174,'127.0.0.1',r));const browser=await chromium.launch();
 try{
  const base='http://127.0.0.1:4174';
@@ -21,6 +21,13 @@ try{
  const navigationAnchors={
  '/profesional/':['servicios','metodo','explorar'],'/especialidades/':['backend','arquitectura','mentoria','docencia'],'/capacidades/':['frontend','mobile','herramientas-ia'],'/trayectoria/':['experiencia','stack','certificaciones'],'/proyectos/':['casos','keygo','videojuegos'],'/recursos-contacto/':['alianzas','recursos','contacto'],'/casos/':['inicio','casos-lista','contacto'],'/frontend/':['inicio','enfoque','contacto'],'/backend/':['inicio','arquitectura','contacto'],'/mobile/':['inicio','enfoque','contacto'],'/arquitectura/':['inicio','servicios','contacto'],'/experiencia/':['inicio','historias','contacto'],'/docencia/':['inicio','metodo','cursos','contacto'],'/videojuegos/':['inicio','videojuegos','contacto'],'/mentoria/':['inicio','areas','contacto'],'/ai/':['inicio','aplicaciones','contacto'],'/certificaciones/':['inicio','destacadas','formacion','contacto'],'/recursos/':['inicio','articulos','contacto'],'/keygo/':['inicio','roadmap','aprendizajes'],'/contacto/':['inicio','canales','formulario']};
  assert.equal(paths.length,32,'Complete route inventory');
+ assert.deepEqual([...paths].sort(),[...manifest.contentRoutes].sort(),'Manifest content route contract');
+ const notFound=await page.request.get(base+'/__portfolio_missing_route__/');
+ assert.equal(notFound.status(),404,'Missing route must return HTTP 404');
+ const errorBody=await notFound.text();
+ assert(errorBody.includes('data-design-system="engineering-in-motion"'),'404 must use shared shell');
+ assert(errorBody.includes('noindex,nofollow'),'404 must be noindex');
+ assert(errorBody.includes('Ruta no'),'Missing 404 recovery content');
  for(const [route,ids] of Object.entries(navigationAnchors)){await page.goto(base+route,{waitUntil:'domcontentloaded'});for(const id of ids)assert.equal(await page.locator('#'+id).count(),1,'Legacy anchor '+route+'#'+id);}
  const targets=new Set();
  for(const path of paths){await page.goto(base+path,{waitUntil:'domcontentloaded'});for(const href of await page.locator('a[href^="/"],a[href^="#"]').evaluateAll(els=>els.map(e=>e.getAttribute('href')))){if(href)targets.add(new URL(href,base+path).href);}}
@@ -35,7 +42,7 @@ try{
  assert(page.url().endsWith('/cv/'));
  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),manifest.site+'/cv/','CV canonical origin');
  assert.equal(await page.locator('a[href="'+manifest.site+'"]').textContent(),new URL(manifest.site).hostname,'CV website label');
- const sitemap=await(await page.request.get(base+'/sitemap.xml')).text();assert(sitemap.includes(manifest.site+'/cv/'),'Release sitemap origin');
+ const sitemap=await(await page.request.get(base+'/sitemap.xml')).text();assert(sitemap.includes(manifest.site+'/cv/'),'Release sitemap origin');assert(!sitemap.includes('/404/')&&!sitemap.includes('/404.html'),'Error page must not be indexed in sitemap');
  await page.goto(base+'/evidencia/');
  for(const id of ['trayectoria','stack','metodo','docencia','credenciales','laboratorios','ia'])assert.equal(await page.locator('#'+id).count(),1,'Evidence section '+id);
  for(const link of await page.locator('a[href^="/"]').evaluateAll(els=>els.map(e=>e.getAttribute('href')))){const r=await page.request.get(new URL(link,base).href.split('#')[0]);assert.equal(r.status(),200,'Evidence link '+link);}

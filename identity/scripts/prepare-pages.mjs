@@ -15,6 +15,15 @@ for (const route of newRoutes) assert(existsSync(join(modern, route, 'index.html
 assert(readFileSync(join(modern,'cv.pdf')).subarray(0,4).toString()==='%PDF','Missing verified PDF');
 rmSync(stage,{recursive:true,force:true}); mkdirSync(stage,{recursive:true});
 cpSync(legacy,stage,{recursive:true}); cpSync(modern,stage,{recursive:true});
+// Astro emits the host-level 404.html. Next's directory-form error pages
+// are generated internals, not portfolio routes, and must not shadow it.
+const errorPage=join(modern,'404.html');
+assert(existsSync(errorPage),'Missing Astro 404.html');
+const errorHtml=readFileSync(errorPage,'utf8');
+assert(errorHtml.includes('data-design-system="engineering-in-motion"'),'404 must use shared shell');
+assert(errorHtml.includes('noindex,nofollow'),'404 must remain noindex');
+for(const generated of ['404','_not-found','_not-found.html'])rmSync(join(stage,generated),{recursive:true,force:true});
+writeFileSync(join(stage,'404.html'),errorHtml);
 for (const route of newRoutes) {
   const file=join(stage,route,'index.html');
   const html=readFileSync(file,'utf8');
@@ -28,8 +37,10 @@ writeFileSync(join(stage,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+site
 writeFileSync(join(stage,'.nojekyll'),'');
 function walk(dir){return readdirSync(dir).sort().flatMap(name=>{const p=join(dir,name),s=lstatSync(p);assert(!s.isSymbolicLink(),'Unexpected symlink '+p);return s.isDirectory()?walk(p):[p];});}
 const files=Object.fromEntries(walk(stage).map(p=>[relative(stage,p).split('\\').join('/'),createHash('sha256').update(readFileSync(p)).digest('hex')]));
+const actualRoutes=Object.keys(files).filter(f=>f==='index.html'||f.endsWith('/index.html')).map(f=>f.replace(/\/?index\.html$/,'')).sort();
+assert.deepEqual(actualRoutes,[...paths].sort(),'Unexpected or missing content routes in staged export');
 assert(Object.keys(files).length <= 20000,'Cloudflare free asset count limit exceeded');
 for(const p of Object.keys(files))assert(lstatSync(join(stage,p)).size <= 25*1024*1024,'Cloudflare asset too large: '+p);
 const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-writeFileSync(join(stage,'publication.json'),JSON.stringify({source,site,legacyRoutes:routes.length,astroRoutes:newRoutes.length,files},null,2)+'\n');
+writeFileSync(join(stage,'publication.json'),JSON.stringify({source,site,legacyRoutes:routes.length,astroRoutes:newRoutes.length,contentRoutes:paths.map(r=>'/'+(r?r+'/':'')),errorPage:'404.html',files},null,2)+'\n');
 console.log('PASS: '+paths.length+' unique routes, verified PDF, static publication snapshot; source '+source);
