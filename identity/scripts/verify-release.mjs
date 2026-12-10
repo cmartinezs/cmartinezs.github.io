@@ -17,7 +17,7 @@ try{
  const base='http://127.0.0.1:4174';
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  const paths=Object.keys(manifest.files).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,''));
- for(const path of paths){const r=await page.request.get(base+path);assert.equal(r.status(),200,path);}
+ for(const path of paths){const r=await page.request.get(base+path);assert.equal(r.status(),200,path);assert((await r.text()).includes('data-design-system="engineering-in-motion"'),'Legacy layout leaked: '+path);}
  await page.goto(base+'/');
  for(const id of ['inicio','perfil','proyectos','experiencia','contacto'])assert.equal(await page.locator('#'+id).count(),1,'Legacy home anchor: '+id);
  await page.goto(base+'/trayectoria/');
@@ -32,9 +32,13 @@ try{
  await page.goto(base+'/evidencia/');
  for(const id of ['trayectoria','stack','metodo','docencia','credenciales','laboratorios','ia'])assert.equal(await page.locator('#'+id).count(),1,'Evidence section '+id);
  for(const link of await page.locator('a[href^="/"]').evaluateAll(els=>els.map(e=>e.getAttribute('href')))){const r=await page.request.get(new URL(link,base).href.split('#')[0]);assert.equal(r.status(),200,'Evidence link '+link);}
+ await page.goto(base+'/certificaciones/');
+ assert.equal(await page.locator('[data-credential]').count(),5,'Credential inventory');assert.equal(await page.locator('[data-course]').count(),7,'Course document inventory');
+ for(const a of await page.locator('.certificate-card a[href^="/certificados/"],.certificate-card img').evaluateAll(els=>els.map(e=>e.getAttribute('href')??e.getAttribute('src')))){const r=await page.request.get(base+a);assert.equal(r.status(),200,'Certificate asset '+a);}
+ await page.goto(base+'/');assert.equal(await page.locator('#certificaciones [data-credential]').count(),4,'Featured credential visibility');
  await page.goto(base+'/portfolio/');
  assert.equal(await page.locator('.case-row').count(),7,'Complete professional case inventory');
  const pdf=await page.request.get(base+'/cv.pdf');assert.equal(pdf.status(),200);assert((await pdf.body()).subarray(0,4).toString()==='%PDF');
  await page.close();
- console.log('PASS: '+paths.length+' HTTP routes, five legacy anchors, Next-to-Astro navigation, CV and PDF');
+ console.log('PASS: '+paths.length+' HTTP routes, five legacy anchors, unified Astro layout, CV and PDF');
 }finally{await browser.close();await new Promise(r=>server.close(r))}
