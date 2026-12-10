@@ -1,0 +1,182 @@
+{
+  "ai": {
+    "to": "/evidencia/#ia",
+    "anchors": {
+      "aplicaciones": "/evidencia/#ia",
+      "contacto": "/contacto/"
+    }
+  },
+  "arquitectura": {
+    "to": "/evidencia/#arquitectura",
+    "anchors": {
+      "servicios": "/evidencia/#arquitectura",
+      "metodo": "/evidencia/#metodo",
+      "contacto": "/contacto/"
+    }
+  },
+  "backend": {
+    "to": "/evidencia/#backend",
+    "anchors": {
+      "arquitectura": "/evidencia/#backend",
+      "contacto": "/contacto/"
+    }
+  },
+  "capacidades": {
+    "to": "/evidencia/#capacidades",
+    "anchors": {
+      "frontend": "/evidencia/#frontend",
+      "mobile": "/evidencia/#mobile",
+      "herramientas-ia": "/evidencia/#ia",
+      "contacto-capacidades": "/contacto/",
+      "contacto": "/contacto/"
+    }
+  },
+  "casos": {
+    "to": "/portfolio/",
+    "anchors": {
+      "casos-lista": "/portfolio/",
+      "contacto": "/contacto/"
+    }
+  },
+  "docencia": {
+    "to": "/evidencia/#docencia",
+    "anchors": {
+      "metodo": "/evidencia/#metodo-docente",
+      "cursos": "/evidencia/#docencia",
+      "contacto": "/contacto/"
+    }
+  },
+  "especialidades": {
+    "to": "/evidencia/#especialidades",
+    "anchors": {
+      "backend": "/evidencia/#backend",
+      "arquitectura": "/evidencia/#arquitectura",
+      "mentoria": "/evidencia/#mentoria",
+      "docencia": "/evidencia/#docencia",
+      "contacto-especialidades": "/contacto/",
+      "contacto": "/contacto/"
+    }
+  },
+  "experiencia": {
+    "to": "/evidencia/#trayectoria",
+    "anchors": {
+      "historias": "/evidencia/#trayectoria",
+      "experiencia": "/evidencia/#trayectoria",
+      "contacto": "/contacto/",
+      "role-duoc-uc": "/evidencia/#role-duoc-uc",
+      "role-veolia-chile": "/evidencia/#role-veolia-chile",
+      "role-stefanini": "/evidencia/#role-stefanini",
+      "role-mercado-libre": "/evidencia/#role-mercado-libre",
+      "role-globant": "/evidencia/#role-globant",
+      "role-globallogic": "/evidencia/#role-globallogic",
+      "role-imagemaker-s-a": "/evidencia/#role-imagemaker-s-a",
+      "docencia-actual": "/evidencia/#role-duoc-uc",
+      "software-operacional": "/evidencia/#role-veolia-chile",
+      "liderazgo-tecnico": "/evidencia/#role-stefanini",
+      "escala-producto": "/evidencia/#role-mercado-libre",
+      "diseno-software": "/evidencia/#role-globant",
+      "banca-integracion": "/evidencia/#role-globallogic",
+      "modernizacion": "/evidencia/#role-imagemaker-s-a",
+      "desarrollo-independiente": "/evidencia/#desarrollo-independiente",
+      "gendigital": "/evidencia/#gendigital",
+      "base-profesional": "/evidencia/#base-profesional"
+    }
+  },
+  "frontend": {
+    "to": "/evidencia/#frontend",
+    "anchors": {
+      "enfoque": "/evidencia/#frontend",
+      "contacto": "/contacto/"
+    }
+  },
+  "keygo": {
+    "to": "/evidencia/#keygo",
+    "anchors": {
+      "roadmap": "/evidencia/#keygo",
+      "aprendizajes": "/evidencia/#aprendizajes"
+    }
+  },
+  "mentoria": {
+    "to": "/evidencia/#mentoria",
+    "anchors": {
+      "areas": "/evidencia/#mentoria",
+      "metodo": "/evidencia/#metodo",
+      "contacto": "/contacto/"
+    }
+  },
+  "mobile": {
+    "to": "/evidencia/#mobile",
+    "anchors": {
+      "enfoque": "/evidencia/#mobile",
+      "contacto": "/contacto/"
+    }
+  },
+  "profesional": {
+    "to": "/cv/",
+    "anchors": {
+      "servicios": "/evidencia/#servicios",
+      "metodo": "/evidencia/#metodo",
+      "explorar": "/evidencia/",
+      "contacto": "/contacto/"
+    }
+  },
+  "proyectos": {
+    "to": "/portfolio/",
+    "anchors": {
+      "casos": "/portfolio/",
+      "keygo": "/evidencia/#keygo",
+      "videojuegos": "/evidencia/#videojuegos",
+      "contacto-proyectos": "/contacto/",
+      "contacto": "/contacto/"
+    }
+  },
+  "recursos-contacto": {
+    "to": "/evidencia/#recursos",
+    "anchors": {
+      "alianzas": "/evidencia/#alianzas",
+      "recursos": "/evidencia/#recursos",
+      "contacto": "/contacto/#formulario"
+    }
+  },
+  "recursos": {
+    "to": "/evidencia/#recursos",
+    "anchors": {
+      "articulos": "/evidencia/#articulos",
+      "contacto": "/contacto/"
+    }
+  },
+  "trayectoria": {
+    "to": "/evidencia/#trayectoria",
+    "anchors": {
+      "experiencia": "/evidencia/#trayectoria",
+      "stack": "/evidencia/#stack",
+      "certificaciones": "/certificaciones/",
+      "contacto-trayectoria": "/contacto/",
+      "contacto": "/contacto/",
+      "role-duoc-uc": "/evidencia/#role-duoc-uc",
+      "role-veolia-chile": "/evidencia/#role-veolia-chile",
+      "role-stefanini": "/evidencia/#role-stefanini",
+      "role-mercado-libre": "/evidencia/#role-mercado-libre",
+      "role-globant": "/evidencia/#role-globant",
+      "role-globallogic": "/evidencia/#role-globallogic",
+      "role-imagemaker-s-a": "/evidencia/#role-imagemaker-s-a",
+      "docencia-actual": "/evidencia/#role-duoc-uc",
+      "software-operacional": "/evidencia/#role-veolia-chile",
+      "liderazgo-tecnico": "/evidencia/#role-stefanini",
+      "escala-producto": "/evidencia/#role-mercado-libre",
+      "diseno-software": "/evidencia/#role-globant",
+      "banca-integracion": "/evidencia/#role-globallogic",
+      "modernizacion": "/evidencia/#role-imagemaker-s-a",
+      "desarrollo-independiente": "/evidencia/#desarrollo-independiente",
+      "gendigital": "/evidencia/#gendigital",
+      "base-profesional": "/evidencia/#base-profesional"
+    }
+  },
+  "videojuegos": {
+    "to": "/evidencia/#videojuegos",
+    "anchors": {
+      "videojuegos": "/evidencia/#videojuegos",
+      "contacto": "/contacto/"
+    }
+  }
+}

@@ -30,7 +30,7 @@ const legacyMap=[
 const professional=legacyMap.map(m=>{
  const c=caseStudies.find(x=>x.id===m.id);
  if(!c)throw new Error('Missing published case '+m.id);
- return {...m,background:c.context,problem:c.problem,contribution:c.contribution,results:c.results.map(r=>r.description),stack:c.stack,kind:'Experiencia profesional',limit:'Relato profesional previamente publicado; sin código ni datos internos. Resultados cualitativos, sin métricas cuantitativas atribuidas.',links:[{title:'Trayectoria profesional relacionada',url:'/trayectoria/'}]};
+ return {...m,background:c.context,problem:c.problem,contribution:c.contribution,results:c.results.map(r=>r.description),stack:c.stack,kind:'Experiencia profesional',limit:'Relato profesional previamente publicado; sin código ni datos internos. Resultados cualitativos, sin métricas cuantitativas atribuidas.',links:[{title:'Trayectoria profesional relacionada',url:'/evidencia/#trayectoria'}]};
 });
 const lead=initialCases.find(c=>c.slug==='technical-leadership')!;
 const ai=initialCases.find(c=>c.slug==='applied-ai')!;
@@ -44,8 +44,8 @@ export const cases=[
 export const roleCaseLinks:Record<string,string[]>={'Mercado Libre':['fulfillment'],'Stefanini':['technical-leadership'],'Veolia Chile':['reliquidacion-tarifaria','mediciones-operacionales'],'GlobalLogic':['portabilidad-financiera','salesforce-oauth2']};
 export const evidenceLinksForTech=(id:string)=>{
  const byTech:Record<string,{title:string,url:string}[]>={
- java:[{title:'Oracle Java SE 8',url:'/certificaciones/#oracle-java'},{title:'Backend: curso público',url:'/docencia/#cursos'},{title:'Procesamiento masivo',url:'/portfolio/reliquidacion-tarifaria/'}],
- spring:[{title:'Curso Backend',url:'/docencia/#cursos'},{title:'Integración Salesforce',url:'/portfolio/salesforce-oauth2/'}],
+ java:[{title:'Oracle Java SE 8',url:'/certificaciones/#oracle-java'},{title:'Backend: curso público',url:'/evidencia/#docencia'},{title:'Procesamiento masivo',url:'/portfolio/reliquidacion-tarifaria/'}],
+ spring:[{title:'Curso Backend',url:'/evidencia/#docencia'},{title:'Integración Salesforce',url:'/portfolio/salesforce-oauth2/'}],
  'rest-apis':[{title:'Integración Salesforce',url:'/portfolio/salesforce-oauth2/'},{title:'Mediciones operacionales',url:'/portfolio/mediciones-operacionales/'}],
  oauth2:[{title:'Integración Salesforce',url:'/portfolio/salesforce-oauth2/'}],
  oracle:[{title:'Reliquidación tarifaria',url:'/portfolio/reliquidacion-tarifaria/'}],
