@@ -9,9 +9,7 @@ const preview = process.argv.includes('--preview')
   : undefined;
 if (preview) assert.equal(preview.source, expected.source, 'Preview must match the validated snapshot');
 const origin = preview?.origin ?? expected.site;
-const routes = Object.keys(expected.files)
-  .filter(file => file === 'index.html' || file.endsWith('/index.html'))
-  .map(file => '/' + file.replace(/index\.html$/, ''));
+const routes = expected.contentRoutes;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function get(path) {
@@ -31,6 +29,8 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const actual = await (await get('/publication.json')).json();
     assert.equal(actual.source, expected.source, 'Public deployment is still serving a different source');
     assert.deepEqual(actual.files, expected.files, 'Public manifest mismatch');
+    assert.deepEqual(actual.redirectRoutes,expected.redirectRoutes,'Public redirect contract mismatch');
+    assert.equal(actual.publicationFramework,'astro');
     const pdf = Buffer.from(await (await get('/cv.pdf')).arrayBuffer());
     assert.equal(hash(pdf), expected.files['cv.pdf'], 'PDF integrity mismatch');
     break;
@@ -48,6 +48,8 @@ for (const route of routes) {
   checks.push({ route, status: 200 });
 }
 assert.deepEqual([...routes].sort(),[...expected.contentRoutes].sort(),'Public content route inventory');
+const redirects=[];
+for(const [route,rule] of Object.entries(expected.redirectRoutes)){const response=await get(route);const body=await response.text();assert(body.includes('noindex,follow')&&body.includes('data-legacy-redirect'), 'Missing redirect document '+route);assert(body.includes(rule.to),'Wrong redirect destination '+route);redirects.push({route,to:rule.to});}
 const missing=await fetch(origin+'/__portfolio_missing_route__/',{cache:'no-store',signal:AbortSignal.timeout(10000)});
 assert.equal(missing.status,404,'Missing public route must return HTTP 404');
 assert((await missing.text()).includes('data-design-system="engineering-in-motion"'),'Public 404 must use shared shell');
@@ -61,6 +63,6 @@ assert(sitemap.includes(expected.site + '/cv/'), 'Incorrect sitemap origin');
 
 mkdirSync('release-evidence', { recursive: true });
 writeFileSync('release-evidence/smoke.json', JSON.stringify({
-  source: expected.source, origin, checks, pdf: 'sha256 PASS', sitemap: 'PASS', errorPage: 'HTTP 404 / shared shell PASS',
+  source: expected.source, origin, checks, redirects, pdf: 'sha256 PASS', sitemap: 'PASS', errorPage: 'HTTP 404 / shared shell PASS',
 }, null, 2));
-console.log('PASS ' + checks.length + ' public routes, exact CV PDF, manifest and sitemap: ' + origin);
+console.log('PASS ' + checks.length + ' canonical public routes, '+redirects.length+' redirect documents, exact CV PDF, manifest and sitemap: ' + origin);

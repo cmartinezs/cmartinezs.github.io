@@ -50,12 +50,6 @@ jobs:
           path: identity/package-lock.json
           destination: package-lock.json
       - run:
-          name: Build existing routes for compatibility
-          command: |
-            npm install -g pnpm@11 --no-audit --no-fund
-            pnpm install --frozen-lockfile
-            NEXT_TELEMETRY_DISABLED=1 pnpm build
-      - run:
           name: Prepare and validate static release snapshot
           command: |
             node identity/scripts/prepare-pages.mjs

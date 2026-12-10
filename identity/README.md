@@ -51,3 +51,6 @@ The Next export includes generated `404/index.html`. Do not count it as a conten
 
 ## Production authentication isolation
 CircleCI OAuth checkout can configure Git to rewrite HTTPS to SSH, using a read-only deploy key. Production publication uses a separate temporary checkout, ignores global/system Git configuration and inherited Git overrides, permits HTTPS transport only, disables credential helpers and redirects, and checks effective fetch/push URLs before publishing. The existing scoped PAT in `personal-identity-production` remains required; no write access is granted to the checkout key. Offline regression reproduces the rewrite and rejects unexpected local fetch/push URLs. Actual PAT write permission and public delivery are still validated only by production CI.
+
+## Canonical route migration
+Publish only Astro dist; preserve historical routes as 18 static noindex redirects, with 14 canonical content pages. See `docs/content-migration.md` for source coverage and limitations. The older Next source remains for data imports and history, but is no longer built or deployed by CircleCI. Legacy Pages workflow is manual-only and must not be used. GitHub Pages static redirects use browser navigation; no HTTP 301 claim. Unknown paths retain 404.
