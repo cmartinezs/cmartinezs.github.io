@@ -33,6 +33,9 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     assert.equal(actual.publicationFramework,'astro');
     const pdf = Buffer.from(await (await get('/cv.pdf')).arrayBuffer());
     assert.equal(hash(pdf), expected.files['cv.pdf'], 'PDF integrity mismatch');
+    const verificationFile='googlef1ca2ae48769ff3c.html';
+    const verification=Buffer.from(await (await get('/'+verificationFile)).arrayBuffer());
+    assert.equal(hash(verification),expected.files[verificationFile],'Search Console verification file integrity mismatch');
     break;
   } catch (error) {
     if (attempt === attempts) throw error;
@@ -63,6 +66,6 @@ assert(sitemap.includes(expected.site + '/cv/'), 'Incorrect sitemap origin');
 
 mkdirSync('release-evidence', { recursive: true });
 writeFileSync('release-evidence/smoke.json', JSON.stringify({
-  source: expected.source, origin, checks, redirects, pdf: 'sha256 PASS', sitemap: 'PASS', errorPage: 'HTTP 404 / shared shell PASS',
+  source: expected.source, origin, checks, redirects, pdf: 'sha256 PASS', searchConsoleVerification: 'HTTP 200 / sha256 PASS', sitemap: 'PASS', errorPage: 'HTTP 404 / shared shell PASS',
 }, null, 2));
 console.log('PASS ' + checks.length + ' canonical public routes, '+redirects.length+' redirect documents, exact CV PDF, manifest and sitemap: ' + origin);
