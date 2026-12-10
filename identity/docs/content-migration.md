@@ -16,3 +16,6 @@ Source baseline: master 8fe0076bd2b8cb06142ad37771ee84b5334b0ced, first producti
 | Contact | contacto; retained topic/query behavior |
 
 No unsupported quantitative claim reinstated (e.g. historic 10+ teams without corroboration); CV date discrepancies remain subject to source reconciliation. Historical source and exact original copy retained in Git, not republished wholesale. This is coverage of identified substantive content, not a claim that every marketing sentence or old visual interaction was reproduced. Verify against original source before further retirement. Regression gates: exact canonical/alias inventories, full fragment mapping, browser links target canonical content, no-JS fallback, content catalogue counts, 404, PDF and no Next build output. No change to production until CI and approval.
+
+## Redirect regression correction
+The first CI run reported `/docencia/#metodo` redirected to a missing `#metodo-docente`. Restore the teaching methodology and audience block in the canonical evidence page, removing its remaining link to the legacy docencia route. Validate all unique redirect destinations against the rendered canonical DOM in a single aggregate assertion before browser navigation checks. Keep all existing tests; no route or content contract reduced.

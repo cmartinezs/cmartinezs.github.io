@@ -24,7 +24,7 @@ const {kind,id}=Astro.props;
 {kind==='docencia'&&<>
 <p class="eyebrow">04 / TRANSFERENCIA</p><h2>Docencia aplicada</h2><p>Fundamentos, ejercicios guiados, proyectos y revisión crítica. Java, Spring Boot, REST, seguridad, testing, Python, Angular, Ionic, Kotlin y bases de datos.</p>
  {courses.map((c,i)=><article class="evidence-row"><div><p class="eyebrow">{c.code}</p><h3>{c.title}</h3></div><div><p>{c.description}</p><ul>{c.topics.map(t=><li>{t}</li>)}</ul><a href={c.url}>Material público ↗</a> · <a href={academicEvidence[i].url}>Repositorio ↗</a></div></article>)}
- <a class="outline" href="/docencia/">Más sobre docencia ↗</a>
+ <div id="metodo-docente"><h3>Método y públicos</h3><p>Fundamentos, ejercicios guiados, proyectos aplicados y revisión crítica. Para alumnos, bases sólidas; para equipos, Git, APIs, arquitectura y calidad; para mentorías, revisión de proyectos y carrera técnica.</p><p>Programación, OOP, Java/Spring, React/Angular, Ionic/Kotlin, bases de datos, testing, SonarQube, JMeter y Selenium.</p></div>
 </>}
 {kind==='credenciales'&&<>
 <p class="eyebrow">05 / FORMACIÓN</p><h2>Credenciales verificables</h2><p>{profile.education}</p>

@@ -20,14 +20,42 @@ try{
  assert.equal(manifest.publicationFramework,'astro');assert.equal(paths.length,14);assert.equal(Object.keys(manifest.redirectRoutes).length,18);
  assert(!Object.keys(manifest.files).some(p=>p.startsWith('_next/')||p.split('/').some(s=>s.startsWith('__next.'))||p.split('/').at(-1)==='index.txt'));
  for(const path of paths){const r=await page.request.get(base+path);assert.equal(r.status(),200,path);assert((await r.text()).includes('data-design-system="engineering-in-motion"'),'Legacy layout leaked: '+path);}
- const navigationAnchors={'/certificaciones/':['inicio','destacadas','formacion','contacto'],'/contacto/':['inicio','canales','formulario'],'/evidencia/':['trayectoria','stack','metodo','docencia','credenciales','laboratorios','ia','especialidades','backend','arquitectura','mentoria','capacidades','frontend','mobile','servicios','alianzas','recursos','articulos','keygo','aprendizajes','videojuegos','gendigital','desarrollo-independiente','base-profesional']};
+ const navigationAnchors={'/certificaciones/':['inicio','destacadas','formacion','contacto'],'/contacto/':['inicio','canales','formulario'],'/evidencia/':['trayectoria','stack','metodo','docencia','metodo-docente','credenciales','laboratorios','ia','especialidades','backend','arquitectura','mentoria','capacidades','frontend','mobile','servicios','alianzas','recursos','articulos','keygo','aprendizajes','videojuegos','gendigital','desarrollo-independiente','base-profesional']};
+ // Validate every unique destination against the actual canonical HTML before following any redirect.
+ // Aggregate missing/duplicate IDs so one failure cannot conceal another.
+ const destinationSources=new Map();
+ for(const [legacy,rule] of Object.entries(manifest.redirectRoutes)){
+   for(const [fragment,to] of [['',rule.to],...Object.entries(rule.anchors)]){
+     const key=legacy+(fragment?'#'+fragment:'');
+     if(!destinationSources.has(to))destinationSources.set(to,[]);
+     destinationSources.get(to).push(key);
+   }
+ }
+ const destinationFailures=[];
+ const canonicalDocuments=new Map();
+ for(const [to,sources] of destinationSources){
+   const target=new URL(to,base);
+   if(target.origin!==base||!paths.includes(target.pathname)){destinationFailures.push(sources.join(', ')+' -> noncanonical '+to);continue;}
+   if(!canonicalDocuments.has(target.pathname)){
+     await page.goto(base+target.pathname,{waitUntil:'domcontentloaded'});
+     const ids=await page.locator('[id]').evaluateAll(els=>els.map(e=>e.id));
+     canonicalDocuments.set(target.pathname,ids);
+   }
+   if(target.hash){
+     const id=decodeURIComponent(target.hash.slice(1));
+     const count=canonicalDocuments.get(target.pathname).filter(x=>x===id).length;
+     if(count!==1)destinationFailures.push(sources.join(', ')+' -> '+to+' (found '+count+')');
+   }
+ }
+ assert.deepEqual(destinationFailures,[],'All compatibility destinations must exist uniquely in canonical HTML');
+ console.log('PASS '+destinationSources.size+' unique compatibility destinations checked against canonical DOM');
  for(const [legacy,rule] of Object.entries(manifest.redirectRoutes)){
    const raw=await page.request.get(base+legacy);assert.equal(raw.status(),200,legacy);const html=await raw.text();assert(html.includes('noindex,follow')&&html.includes('data-legacy-redirect'),legacy);
    for(const [fragment,to] of [['',rule.to],...Object.entries(rule.anchors),['unknown-fragment-test',rule.to]]){
      const target=new URL(to,base);assert(paths.includes(target.pathname),'Redirect must resolve to canonical content');
      target.searchParams.append('utm_source','migration-test');
      await page.goto(base+legacy+'?utm_source=migration-test'+(fragment?'#'+encodeURIComponent(fragment):''),{waitUntil:'domcontentloaded'});
-     await page.waitForURL(target.href);if(target.hash)assert.equal(await page.locator('[id]').evaluateAll((els,id)=>els.filter(e=>e.id===id).length,decodeURIComponent(target.hash.slice(1))),1,'Redirect anchor '+legacy+'#'+fragment);
+     await page.waitForURL(target.href,{waitUntil:'domcontentloaded'});if(target.hash)assert.equal(await page.locator('[id]').evaluateAll((els,id)=>els.filter(e=>e.id===id).length,decodeURIComponent(target.hash.slice(1))),1,'Redirect anchor '+legacy+'#'+fragment);
    }
  }
  const noJs=await browser.newContext({javaScriptEnabled:false});try{const fallback=await noJs.newPage();await fallback.goto(base+'/backend/');await fallback.waitForURL(base+'/evidencia/#backend');}finally{await noJs.close();}
