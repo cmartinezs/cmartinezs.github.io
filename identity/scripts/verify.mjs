@@ -25,10 +25,13 @@ const convention=await page.locator('a[href]').evaluateAll(nodes=>nodes.filter(a
  }
  if(route==='/mapa/'){
    const nameFailures=await page.locator('.graph-node').evaluateAll(nodes=>nodes.flatMap(node=>{
-     const visible=Array.from(node.querySelectorAll('text')).map(n=>n.textContent.trim()).join(' ');
+     // SVG text descendants are concatenated by axe without implicit word breaks.
+     const visible=Array.from(node.querySelectorAll('text')).map(n=>n.textContent).join('');
+     const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+     const separated=node.querySelectorAll('text')[1]?.textContent.startsWith('· ');
      const label=node.getAttribute('aria-label');
      const description=document.getElementById(node.getAttribute('aria-describedby')??'');
-     return label===visible&&description?.textContent?.trim()&&node.contains(description)?[]:[{href:node.getAttribute('href'),visible,label}];
+     return separated&&label&&normalize(label)===normalize(visible)&&description?.textContent?.trim()&&node.contains(description)?[]:[{href:node.getAttribute('href'),visible,label}];
    }));
    assert.deepEqual(nameFailures,[],'All graph node labels must match visible text and preserve full descriptions');
  }
