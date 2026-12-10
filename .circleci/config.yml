@@ -1,4 +1,8 @@
 version: 2.1
+parameters:
+  bootstrap-cloudflare-preview:
+    type: boolean
+    default: false
 jobs:
   identity-preview:
     docker:
@@ -89,6 +93,7 @@ jobs:
     working_directory: ~/project
     environment:
       CLOUDFLARE_PAGES_PROJECT: "cmartinezs-identity"
+      CLOUDFLARE_BOOTSTRAP_PROJECT: "<< pipeline.parameters.bootstrap-cloudflare-preview >>"
     steps:
       - checkout
       - attach_workspace:

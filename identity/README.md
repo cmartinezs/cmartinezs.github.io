@@ -32,6 +32,7 @@ CircleCI builds Astro, generates the CV PDF, builds the legacy Next.js export an
 1. Create the `cmartinezs-identity` Pages project using Direct Upload in a personal account. Reserve `master` as the Cloudflare production branch. The workflow uploads only to aliases beginning with `preview-`.
 2. Create a token with **Account → Cloudflare Pages → Edit** for that account only. Store it as `CLOUDFLARE_API_TOKEN`, with `CLOUDFLARE_ACCOUNT_ID`, in the `personal-identity-preview` context.
 3. Restrict that context to this project and `pipeline.git.branch != "master" and pipeline.git.branch != "gh-pages" and not job.ssh.enabled`. Keep fork secret sharing disabled. Give repository branch write access only to people trusted to run the preview workflow.
-4. Push a source branch and open `cloudflare-preview` in CircleCI. Its deployment and smoke steps report the actual URL, also stored in the `preview-deployment/preview.json` artifact. Aliases use a readable branch name and a digest to avoid collisions.
+4. If the project has not been created yet, manually trigger a source branch pipeline with `bootstrap-cloudflare-preview` set to `true`. The job creates the configured Direct Upload project only when it is missing. Subsequent pushes use the existing project.
+5. Open `cloudflare-preview` in CircleCI. Its deployment and smoke steps report the actual URL, also stored in the `preview-deployment/preview.json` artifact. Aliases use a readable branch name and a digest to avoid collisions.
 
 Put credentials directly in CircleCI contexts. No DNS changes are required.

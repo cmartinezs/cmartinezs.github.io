@@ -35,28 +35,42 @@ const files = Object.fromEntries(walk(root)
   .map(file => [relative(root, file), createHash('sha256').update(readFileSync(file)).digest('hex')]));
 assert.deepEqual(files, manifest.files, 'Artifact integrity mismatch');
 
-const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}`, {
-  headers: { Authorization: 'Bearer ' + token },
+const current = execFileSync('git', ['ls-remote', '--exit-code', '--heads', 'origin', 'refs/heads/' + branch], {
+  encoding: 'utf8',
+}).trim().split(/\s+/)[0];
+assert.equal(current, source, 'Source branch changed; rebuild before uploading');
+
+const projectsUrl = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
+const headers = { Authorization: 'Bearer ' + token };
+let response = await fetch(`${projectsUrl}/${project}`, {
+  headers,
   signal: AbortSignal.timeout(20000),
 });
-assert(response.ok, 'Cloudflare project preflight HTTP ' + response.status);
+if (response.status === 404 && process.env.CLOUDFLARE_BOOTSTRAP_PROJECT === 'true') {
+  response = await fetch(projectsUrl, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: project, production_branch: 'master' }),
+    signal: AbortSignal.timeout(20000),
+  });
+  assert(response.ok, 'Cloudflare Pages project creation HTTP ' + response.status);
+} else {
+  assert(response.ok, 'Cloudflare project preflight HTTP ' + response.status);
+}
 const body = await response.json();
 assert(body.success && body.result, 'Cloudflare project preflight failed');
+assert.equal(body.result.name, project, 'Unexpected Cloudflare project name');
 assert.equal(body.result.production_branch, 'master', 'Expected the reserved production branch master');
 assert(!body.result.source, 'Project must use Direct Upload');
 const hostname = body.result.subdomain;
 assert(/^[a-z0-9][a-z0-9-]*\.pages\.dev$/.test(hostname ?? ''), 'Unexpected Cloudflare project hostname');
+console.log('Cloudflare Pages project: ' + hostname);
 
 // Cloudflare normalizes branch aliases. Keep distinct source branches distinct after normalization.
 const slug = branch.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const digest = createHash('sha256').update(branch).digest('hex').slice(0, 12);
 const alias = slug ? `preview-${slug}-${digest}` : `preview-${digest}`;
 const origin = `https://${alias}.${hostname}`;
-
-const current = execFileSync('git', ['ls-remote', '--exit-code', '--heads', 'origin', 'refs/heads/' + branch], {
-  encoding: 'utf8',
-}).trim().split(/\s+/)[0];
-assert.equal(current, source, 'Source branch changed; rebuild before uploading');
 
 execFileSync('npx', [
   '--yes', 'wrangler@4.59.1', 'pages', 'deploy', root,
