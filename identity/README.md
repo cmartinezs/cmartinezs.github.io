@@ -48,3 +48,6 @@ All 20 former Next page URLs now have native Astro implementations in the same d
 
 ## Error page release contract
 The Next export includes generated `404/index.html`. Do not count it as a content route or allow its legacy layout to ship. Astro `404.astro` supplies the static host-level `404.html` with the shared shell and noindex. The staged export removes the known Next-generated error routes, asserts the exact content inventory and records it in the manifest. Local and public smoke tests verify an unknown URL returns HTTP 404 with the new shell. The sitemap contains only the 32 content routes.
+
+## Production authentication isolation
+CircleCI OAuth checkout can configure Git to rewrite HTTPS to SSH, using a read-only deploy key. Production publication uses a separate temporary checkout, ignores global/system Git configuration and inherited Git overrides, permits HTTPS transport only, disables credential helpers and redirects, and checks effective fetch/push URLs before publishing. The existing scoped PAT in `personal-identity-production` remains required; no write access is granted to the checkout key. Offline regression reproduces the rewrite and rejects unexpected local fetch/push URLs. Actual PAT write permission and public delivery are still validated only by production CI.

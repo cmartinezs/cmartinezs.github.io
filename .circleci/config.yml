@@ -16,6 +16,9 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Verify release authentication isolation (no real credentials)
+          command: node --test identity/scripts/pages-git-auth.test.mjs && node --check identity/scripts/publish-pages.mjs
+      - run:
           name: Install dependencies
           working_directory: ~/project/identity
           command: |
