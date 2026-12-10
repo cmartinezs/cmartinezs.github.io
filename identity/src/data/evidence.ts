@@ -56,7 +56,7 @@ export const evidenceLinksForTech=(id:string)=>{
  cloud:[{title:'AWS Academy Educator',url:'/certificaciones/#aws-educator'},{title:'Liderazgo en GCP',url:'/portfolio/technical-leadership/'}],
  docker:[{title:'Pipeline de este portafolio',url:'https://github.com/cmartinezs/cmartinezs.github.io/blob/master/.circleci/config.yml'}],
  cloudflare:[{title:'Código del portafolio',url:'https://github.com/cmartinezs/cmartinezs.github.io'}],
- 'github-actions':[{title:'DevOps Essentials',url:'/certificaciones/#depc'}],
+ 'github-actions':[{title:'Configuración de CI del portafolio',url:'https://github.com/cmartinezs/cmartinezs.github.io/tree/master/.github/workflows'}],
  };
  return byTech[id]??[];
 };

@@ -4,10 +4,11 @@ import EvidenceSection from '../components/EvidenceSection.astro';
 import {legacyPages} from '../data/legacyPages';
 export function getStaticPaths(){return Object.entries(legacyPages).map(([slug,page])=>({params:{legacy:slug},props:{page}}))}
 const {page}=Astro.props;
+const labels:Record<string,string>={cases:'Casos',trayectoria:'Trayectoria',stack:'Stack',metodo:'Método',docencia:'Docencia',courses:'Cursos',certificates:'Credenciales',games:'Videojuegos',keygo:'Roadmap',ia:'IA aplicada'};
 ---
 <Shell title={page.title+' | Carlos Martínez'} description={page.description}>
 <section class="section evidence"><header id="inicio"><p class="eyebrow">ENGINEERING IN MOTION / EVIDENCE</p><h1>{page.title}</h1><p class="intro">{page.description}</p></header>
-<div class="evidence-nav">{page.blocks.map(b=><a href={'#'+b.id}>{b.title??({'cases':'Casos','trayectoria':'Trayectoria','stack':'Stack','metodo':'Método','docencia':'Docencia','courses':'Cursos','certificates':'Credenciales','games':'Videojuegos','keygo':'Roadmap','ia':'IA aplicada'}[b.kind]??b.id)}</a>)}</div>
+<div class="evidence-nav">{page.blocks.map(b=><a href={'#'+b.id}>{b.title??(labels[b.kind??'']??b.id)}</a>)}</div>
 {page.blocks.map(b=>b.kind?<EvidenceSection kind={b.kind} id={b.id}/>:<section class="evidence-block" id={b.id}><h2>{b.title}</h2>{b.description&&<p>{b.description}</p>}{b.items&&<ul>{b.items.map(x=><li>{x}</li>)}</ul>}<div class="evidence-nav">{b.links?.map(l=><a href={l.url}>{l.title} ↗</a>)}</div></section>)}
 <section class="evidence-block" id="contacto"><h2>Conversemos.</h2><div class="actions"><a class="button" href={'/contacto/'+(page.topic?'?topic='+page.topic:'')}>Contacto profesional ↗</a><a class="outline" href="/evidencia/">Más evidencia ↗</a></div></section></section>
 </Shell>

@@ -6,9 +6,9 @@ const {kind,id}=Astro.props;
 ---
 <section class="evidence-block" id={id}>
 {kind==='trayectoria'&&<>
-<p class="eyebrow">01 / PROFESIONAL</p><h2>Trayectoria y responsabilidades</h2>
+<p class="eyebrow">01 / PROFESIONAL</p><h2>Trayectoria y responsabilidades</h2><p class="fine">Los relatos laborales proceden del CV y casos publicados; no sustituyen una certificación de empleo.</p>
  {timeline.map(r=><article class="evidence-row"><div><p class="eyebrow">{r.period}</p><h3>{r.company}</h3><strong>{r.role}</strong></div><div><p>{r.detail}</p>{r.context&&<p class="fine">{r.context.learning}</p>}{r.context?.domain&&<p class="fine">Dominio: {r.context.domain}</p>}{(roleCaseLinks[r.company]??[]).map(slug=><p><a class="evidence-link" href={'/portfolio/'+slug+'/'}>{cases.find(c=>c.slug===slug)?.title} ↗</a></p>)}{r.company==='Duoc UC'&&<a class="evidence-link" href="/docencia/">Material docente y repositorios ↗</a>}{!roleCaseLinks[r.company]&&r.company!=='Duoc UC'&&<p class="fine">Trayectoria declarada en CV; evidencia específica no publicada.</p>}</div></article>)}
- <p>{profile.earlier}</p><a class="outline" href="/cv/">CV completo ↗</a>
+ <p>{profile.earlier}</p><p class="fine">Trayectoria anterior declarada en el CV, sin documentación laboral pública.</p><a class="outline" href="/cv/">CV completo ↗</a>
 </>}
 {kind==='stack'&&<>
 <p class="eyebrow">02 / CAPACIDADES</p><h2>Mapa tecnológico</h2><p class="fine">Clasificación cualitativa del catálogo profesional anterior. No son puntajes ni certificaciones de dominio.</p>
@@ -17,7 +17,7 @@ const {kind,id}=Astro.props;
 </>}
 {kind==='metodo'&&<>
 <p class="eyebrow">03 / CRITERIO</p><h2>Cómo trabajo y lidero</h2>
- {workMethodContent.principles.map(p=><article class="evidence-row"><h3>{p.title}</h3><div><p>{p.description}</p><p class="fine">{p.evidence}</p></div></article>)}
+ {workMethodContent.principles.map(p=><article class="evidence-row"><h3>{p.title}</h3><div><p>{p.description}</p><p class="fine">Experiencia descrita: {p.evidence}</p></div></article>)}
  <a class="outline" href="/portfolio/technical-leadership/">Caso de liderazgo técnico ↗</a>
 </>}
 {kind==='docencia'&&<>

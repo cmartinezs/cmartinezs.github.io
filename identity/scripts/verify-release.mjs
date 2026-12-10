@@ -18,10 +18,17 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  const paths=Object.keys(manifest.files).filter(p=>p==='index.html'||p.endsWith('/index.html')).map(p=>'/'+p.replace(/index\.html$/,''));
  for(const path of paths){const r=await page.request.get(base+path);assert.equal(r.status(),200,path);assert((await r.text()).includes('data-design-system="engineering-in-motion"'),'Legacy layout leaked: '+path);}
+ const navigationAnchors={
+ '/profesional/':['servicios','metodo','explorar'],'/especialidades/':['backend','arquitectura','mentoria','docencia'],'/capacidades/':['frontend','mobile','herramientas-ia'],'/trayectoria/':['experiencia','stack','certificaciones'],'/proyectos/':['casos','keygo','videojuegos'],'/recursos-contacto/':['alianzas','recursos','contacto'],'/casos/':['inicio','casos-lista','contacto'],'/frontend/':['inicio','enfoque','contacto'],'/backend/':['inicio','arquitectura','contacto'],'/mobile/':['inicio','enfoque','contacto'],'/arquitectura/':['inicio','servicios','contacto'],'/experiencia/':['inicio','historias','contacto'],'/docencia/':['inicio','metodo','cursos','contacto'],'/videojuegos/':['inicio','videojuegos','contacto'],'/mentoria/':['inicio','areas','contacto'],'/ai/':['inicio','aplicaciones','contacto'],'/certificaciones/':['inicio','destacadas','formacion','contacto'],'/recursos/':['inicio','articulos','contacto'],'/keygo/':['inicio','roadmap','aprendizajes'],'/contacto/':['inicio','canales','formulario']};
+ assert.equal(paths.length,31,'Complete route inventory');
+ for(const [route,ids] of Object.entries(navigationAnchors)){await page.goto(base+route,{waitUntil:'domcontentloaded'});for(const id of ids)assert.equal(await page.locator('#'+id).count(),1,'Legacy anchor '+route+'#'+id);}
+ const targets=new Set();
+ for(const path of paths){await page.goto(base+path,{waitUntil:'domcontentloaded'});for(const href of await page.locator('a[href^="/"],a[href^="#"]').evaluateAll(els=>els.map(e=>e.getAttribute('href')))){if(href)targets.add(new URL(href,base+path).href);}}
+ for(const target of targets){const url=new URL(target),fragment=url.hash.slice(1);url.hash='';const response=await page.request.get(url.href);assert.equal(response.status(),200,'Internal link '+target);if(fragment&&paths.includes(url.pathname)){await page.goto(url.href,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('[id]').evaluateAll((els,id)=>els.filter(e=>e.id===id).length,decodeURIComponent(fragment)),1,'Internal fragment '+target);}}
  await page.goto(base+'/');
  for(const id of ['inicio','perfil','proyectos','experiencia','contacto'])assert.equal(await page.locator('#'+id).count(),1,'Legacy home anchor: '+id);
  await page.goto(base+'/trayectoria/');
- await page.locator('nav a[href="/"]').first().click();
+ await page.locator('header.mast a.brand').click();
  await page.waitForURL(base+'/');
  assert.match(await page.locator('h1').innerText(),/Construir/);
  await page.getByRole('link',{name:'Explorar mi CV'}).click();
